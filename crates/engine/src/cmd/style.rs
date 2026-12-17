@@ -102,6 +102,39 @@ pub fn specs() -> Vec<CommandSpec> {
                 })
             }
         ),
+        cmd!(
+            "chotam.hebrewParagraph.apply",
+            "Apply CHOTAM Hebrew Paragraph Preset…",
+            ["Type"],
+            None,
+            "{role?: body|heading|commentary|source|gloss} — applies explicit RTL and World-Ready settings to selected text or text frames",
+            has_text_or_frames,
+            |s, p| {
+                let role_name = str_param(p, "role").unwrap_or("body").to_string();
+                let role = match role_name.as_str() {
+                    "body" => designcraft_doc::chotam::HebrewParagraphRole::Body,
+                    "heading" => designcraft_doc::chotam::HebrewParagraphRole::Heading,
+                    "commentary" => designcraft_doc::chotam::HebrewParagraphRole::Commentary,
+                    "source" => designcraft_doc::chotam::HebrewParagraphRole::Source,
+                    "gloss" => designcraft_doc::chotam::HebrewParagraphRole::Gloss,
+                    _ => return Err(bad("chotam.hebrewParagraph.apply", "role must be body, heading, commentary, source, or gloss")),
+                };
+                let attrs = designcraft_doc::chotam::hebrew_paragraph_attrs(role);
+                let targets = crate::cmd::text::format_targets_pub(s);
+                if targets.is_empty() {
+                    return Err(bad("chotam.hebrewParagraph.apply", "select text or a text frame"));
+                }
+                let count = targets.len();
+                s.edit(|d, _| {
+                    for target in &targets {
+                        if let Some(story) = d.text_story_mut(target.story, target.cell) {
+                            story.format_paras(target.range.clone(), |format| format.para.merge(&attrs));
+                        }
+                    }
+                    ok(json!({"role": role_name, "targets": count, "direction": "rightToLeft", "worldReady": true}))
+                })
+            }
+        ),
         cmd!("style.paragraph.apply", "Apply Paragraph Style", [], None, "{name, clearOverrides?: bool}", has_text_or_frames, apply_para),
         cmd!(
             "style.character.apply",
