@@ -233,6 +233,11 @@ impl Document {
         let pages: Vec<Page> = (0..nd.pages.max(1)).map(|_| d.make_page(Some(parent_id), nd.columns, nd.gutter, nd.margins)).collect();
         d.spreads = vec![Arc::new(Spread { id: SpreadId(d.alloc()), pages, items: crate::ItemList::new(), parent: None, allow_shuffle: true })];
         d.repaginate();
+        if nd.right_to_left_binding {
+            if let Some(section) = d.sections.first_mut() {
+                section.style = crate::NumberStyle::Hebrew;
+            }
+        }
         if nd.primary_text_frame {
             d.add_primary_frames(nd.columns, nd.gutter);
             if nd.right_to_left_binding
@@ -1932,6 +1937,7 @@ mod chotam_preset_tests {
         assert!(preset.primary_text_frame);
         assert_eq!(preset.columns, 2);
         let document = Document::new(&preset);
+        assert_eq!(document.sections.first().map(|section| section.style), Some(crate::NumberStyle::Hebrew));
         let primary_story = document.settings.primary_story;
         assert!(primary_story.is_some(), "Hebrew book preset must create a primary text story");
         if let Some(story_id) = primary_story {
