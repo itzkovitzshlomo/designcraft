@@ -20,6 +20,16 @@ pub enum HebrewParagraphRole {
     Source,
     /// A secondary ruling or gloss (for example, Rema).
     Gloss,
+    /// A section or chapter heading in an ordinary single-flow sefer.
+    SectionHeading,
+    /// A smaller heading within a chapter or siman.
+    Subheading,
+    /// A block quotation or cited source in the running text.
+    Quote,
+    /// A paragraph used for an opening dedication or introduction.
+    Opening,
+    /// A footnote paragraph.
+    Footnote,
 }
 
 /// Return explicit paragraph overrides for Hebrew book composition.
@@ -45,10 +55,35 @@ pub fn hebrew_paragraph_attrs(role: HebrewParagraphRole) -> ParaAttrs {
         | HebrewParagraphRole::Gloss => {
             attrs.align = Some(Align::FullyJustified);
         }
-        HebrewParagraphRole::Heading => {
+        HebrewParagraphRole::Heading | HebrewParagraphRole::SectionHeading => {
             attrs.align = Some(Align::Center);
             attrs.keep_with_next = Some(1);
             attrs.keep_lines_together = Some(true);
+            attrs.space_before = Some(12.0);
+            attrs.space_after = Some(8.0);
+        }
+        HebrewParagraphRole::Subheading => {
+            attrs.align = Some(Align::Right);
+            attrs.keep_with_next = Some(1);
+            attrs.space_before = Some(8.0);
+            attrs.space_after = Some(4.0);
+        }
+        HebrewParagraphRole::Quote => {
+            attrs.left_indent = Some(18.0);
+            attrs.right_indent = Some(18.0);
+            attrs.space_before = Some(5.0);
+            attrs.space_after = Some(5.0);
+        }
+        HebrewParagraphRole::Opening => {
+            attrs.align = Some(Align::Center);
+            attrs.keep_with_next = Some(1);
+            attrs.keep_lines_together = Some(true);
+            attrs.space_after = Some(12.0);
+        }
+        HebrewParagraphRole::Footnote => {
+            attrs.align = Some(Align::FullyJustified);
+            attrs.keep_first = Some(1);
+            attrs.keep_last = Some(1);
         }
     }
 
@@ -66,6 +101,11 @@ pub fn install_hebrew_book_styles(styles: &mut Styles) -> (Vec<String>, Vec<Stri
         ("CHOTAM/מפרש", HebrewParagraphRole::Commentary),
         ("CHOTAM/מחבר", HebrewParagraphRole::Source),
         ("CHOTAM/רמ״א", HebrewParagraphRole::Gloss),
+        ("CHOTAM/כותרת פרק", HebrewParagraphRole::SectionHeading),
+        ("CHOTAM/כותרת משנה", HebrewParagraphRole::Subheading),
+        ("CHOTAM/ציטוט", HebrewParagraphRole::Quote),
+        ("CHOTAM/פתיחה", HebrewParagraphRole::Opening),
+        ("CHOTAM/הערת שוליים", HebrewParagraphRole::Footnote),
     ];
     let mut created = Vec::new();
     let mut preserved = Vec::new();
