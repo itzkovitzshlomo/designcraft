@@ -134,6 +134,8 @@ pub enum NumberStyle {
     Symbols,
     /// 一, 二, 三, …: Chinese numerals written digit by digit, so 10 is 一〇 and 38 is 三八.
     Kanji,
+    /// Hebrew numerals with geresh/gershayim (א׳, ב׳, ט״ו…).
+    Hebrew,
 }
 
 /// Numbers past this are written in Arabic digits by the styles that repeat characters (roman
@@ -165,6 +167,7 @@ impl NumberStyle {
                 std::iter::repeat_n(SYM[n % SYM.len()], n / SYM.len() + 1).collect()
             }
             NumberStyle::Kanji => kanji_digits(n),
+            NumberStyle::Hebrew => hebrew_number(n),
         }
     }
 }
@@ -230,6 +233,78 @@ pub fn expand_list_levels(s: &str, number: &str, levels: &[String]) -> String {
             _ => continue,
         };
         out.push(r);
+    }
+    out
+}
+
+fn hebrew_number(n: u32) -> String {
+    if n == 0 || n >= 10_000 {
+        return n.to_string();
+    }
+
+    let thousands = n / 1000;
+    let remainder = n % 1000;
+    let mut out = String::new();
+
+    if thousands > 0 {
+        out.push_str(&hebrew_group(thousands));
+        out.push('׳');
+    }
+    if remainder > 0 {
+        out.push_str(&hebrew_group_marked(remainder));
+    }
+    out
+}
+
+fn hebrew_group_marked(n: u32) -> String {
+    let mut letters = hebrew_group(n);
+    let last = letters.pop();
+    if let Some(last) = last {
+        if letters.is_empty() {
+            letters.push(last);
+            letters.push('׳');
+        } else {
+            letters.push('״');
+            letters.push(last);
+        }
+    }
+    letters
+}
+
+fn hebrew_group(mut n: u32) -> String {
+    if n == 15 {
+        return "טו".into();
+    }
+    if n == 16 {
+        return "טז".into();
+    }
+
+    const HUNDREDS: [(u32, char); 4] = [(400, 'ת'), (300, 'ש'), (200, 'ר'), (100, 'ק')];
+    const TENS: [(u32, char); 9] = [
+        (90, 'צ'), (80, 'פ'), (70, 'ע'), (60, 'ס'), (50, 'נ'),
+        (40, 'מ'), (30, 'ל'), (20, 'כ'), (10, 'י'),
+    ];
+    const ONES: [char; 9] = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
+
+    let mut out = String::new();
+    while n >= 400 {
+        out.push('ת');
+        n -= 400;
+    }
+    for (value, letter) in HUNDREDS.into_iter().skip(1) {
+        if n >= value {
+            out.push(letter);
+            n -= value;
+        }
+    }
+    for (value, letter) in TENS {
+        if n >= value {
+            out.push(letter);
+            n -= value;
+        }
+    }
+    if n > 0 {
+        out.push(ONES[(n - 1) as usize]);
     }
     out
 }
