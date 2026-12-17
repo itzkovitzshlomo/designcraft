@@ -25,8 +25,10 @@ pub struct Preset {
 }
 
 const MM: f64 = units::PT_PER_MM;
+const CM: f64 = 72.0 / 2.54;
 
 pub const PRESETS: &[Preset] = &[
+    Preset { name: "CHOTAM Hebrew Book 17 × 24 cm", intent: Intent::Print, width: 17.0 * CM, height: 24.0 * CM, units: Unit::Centimeters },
     Preset { name: "Letter", intent: Intent::Print, width: 612.0, height: 792.0, units: Unit::Picas },
     Preset { name: "Legal", intent: Intent::Print, width: 612.0, height: 1008.0, units: Unit::Picas },
     Preset { name: "Tabloid", intent: Intent::Print, width: 792.0, height: 1224.0, units: Unit::Picas },
@@ -116,6 +118,26 @@ impl Default for NewDocument {
 impl NewDocument {
     pub fn from_preset(name: &str) -> Option<Self> {
         let p = PRESETS.iter().find(|p| p.name.eq_ignore_ascii_case(name))?;
+        if p.name == "CHOTAM Hebrew Book 17 × 24 cm" {
+            return Some(NewDocument {
+                title: p.name.into(),
+                intent: Intent::Print,
+                width: 17.0 * CM,
+                height: 24.0 * CM,
+                facing_pages: true,
+                right_to_left_binding: true,
+                columns: 2,
+                gutter: 0.45 * CM,
+                margins: Margins {
+                    top: 2.2 * CM,
+                    bottom: 2.2 * CM,
+                    inside: 2.5 * CM,
+                    outside: 2.0 * CM,
+                },
+                units: Unit::Centimeters,
+                ..Default::default()
+            });
+        }
         let web = p.intent != Intent::Print;
         Some(NewDocument {
             intent: p.intent,
@@ -1882,5 +1904,28 @@ mod tests {
         base(&mut d, 0, Some(ids[ids.len() - 1]));
         assert_eq!(d.fix_parent_bases().len(), 1);
         assert_eq!(d.parents[0].parent.as_ref().unwrap().based_on, None);
+    }
+}
+
+
+#[cfg(test)]
+mod chotam_preset_tests {
+    use super::*;
+
+    #[test]
+    fn chotam_hebrew_book_preset_uses_print_dimensions_and_rtl_binding() {
+        let preset = NewDocument::from_preset("CHOTAM Hebrew Book 17 × 24 cm");
+        assert!(preset.is_some());
+        let preset = preset.unwrap_or_default();
+        let cm = 72.0 / 2.54;
+        assert!((preset.width - 17.0 * cm).abs() < 0.001);
+        assert!((preset.height - 24.0 * cm).abs() < 0.001);
+        assert!(preset.right_to_left_binding);
+        assert!(preset.facing_pages);
+        assert_eq!(preset.columns, 2);
+        assert!((preset.margins.top - 2.2 * cm).abs() < 0.001);
+        assert!((preset.margins.bottom - 2.2 * cm).abs() < 0.001);
+        assert!((preset.margins.inside - 2.5 * cm).abs() < 0.001);
+        assert!((preset.margins.outside - 2.0 * cm).abs() < 0.001);
     }
 }
