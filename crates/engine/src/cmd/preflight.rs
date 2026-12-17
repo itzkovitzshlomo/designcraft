@@ -473,6 +473,35 @@ pub fn check_document(d: &Document, cache: &Cache, document: Option<&std::path::
     // Ruby and kenten in any text: the reflowable EPUB, HTML, RTF and text exports write neither, and PowerPoint may lose or alter them.
     let (mut has_ruby, mut has_kenten) = (false, false);
     for story in d.stories.values() {
+        // A footnote/endnote is stored separately from its in-text reference. A mismatch
+        // otherwise makes Notes::active() disable the entire note stream without a clear
+        // explanation to the typesetter.
+        let note_refs = story.text.matches(designcraft_doc::notes::FOOTNOTE_REF).count();
+        if note_refs != story.notes.len() {
+            out.push(Issue {
+                severity: "error",
+                kind: if note_refs > story.notes.len() { "missingFootnoteContent" } else { "orphanFootnoteContent" },
+                message: format!(
+                    "Footnote reference/content mismatch in story {}: {} reference(s), {} note(s)",
+                    story.id, note_refs, story.notes.len()
+                ),
+                item: story.frames.first().map(|frame| frame.0),
+                page: None,
+            });
+        }
+        let endnote_refs = story.text.matches(designcraft_doc::endnotes::ENDNOTE_REF).count();
+        if endnote_refs != story.endnotes.len() {
+            out.push(Issue {
+                severity: "error",
+                kind: if endnote_refs > story.endnotes.len() { "missingEndnoteContent" } else { "orphanEndnoteContent" },
+                message: format!(
+                    "Endnote reference/content mismatch in story {}: {} reference(s), {} endnote(s)",
+                    story.id, endnote_refs, story.endnotes.len()
+                ),
+                item: story.frames.first().map(|frame| frame.0),
+                page: None,
+            });
+        }
         let cs = cache.get(d, story.id, None);
         missing_glyphs(&cs, None, 0, &mut missing);
         if cs.is_overset() {
