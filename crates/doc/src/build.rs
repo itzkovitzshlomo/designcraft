@@ -1931,6 +1931,15 @@ mod chotam_preset_tests {
         assert!(preset.facing_pages);
         assert!(preset.primary_text_frame);
         assert_eq!(preset.columns, 2);
+        let document = Document::new(&preset);
+        if let Some(story_id) = document.settings.primary_story {
+            assert_eq!(
+                document.stories.get(&story_id).map(|story| story.direction),
+                Some(crate::TextDirection::RightToLeft)
+            );
+        } else {
+            assert!(false, "Hebrew book preset must create a primary text story");
+        }
         assert!((preset.margins.top - 2.2 * cm).abs() < 0.001);
         assert!((preset.margins.bottom - 2.2 * cm).abs() < 0.001);
         assert!((preset.margins.inside - 2.5 * cm).abs() < 0.001);
