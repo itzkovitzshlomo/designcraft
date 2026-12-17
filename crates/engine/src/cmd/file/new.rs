@@ -33,6 +33,15 @@ fn new_document(nd: &NewDocument) -> Document {
     let mut d = Document::new(nd);
     if nd.right_to_left_binding && nd.primary_text_frame {
         designcraft_doc::chotam::install_hebrew_book_styles(Arc::make_mut(&mut d.styles));
+        // CHOTAM's Torah-book preset uses its dedicated small-text paragraph style for notes.
+        // This keeps inserted footnotes consistent from the first note, while the document's
+        // Footnote Options dialog remains fully editable by the typesetter.
+        d.footnote_options.para_style = "CHOTAM/הערת שוליים".into();
+        d.footnote_options.space_before = 14.173228; // 5 mm
+        d.footnote_options.space_between = 4.251969; // 1.5 mm
+        d.footnote_options.rule.weight = 0.5;
+        d.footnote_options.rule.width = 33.0;
+        d.footnote_options.rule.offset = 4.0; // 4 pt below the top of the footnote area
     }
     if let Some(st) = Arc::make_mut(&mut d.styles).para_mut(designcraft_doc::BASIC_PARAGRAPH) {
         st.para.hyph_capitalized = Some(false);
