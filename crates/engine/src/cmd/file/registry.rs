@@ -16,7 +16,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "{pages?: number, columns?: number, title?: string} — creates an ordinary single-flow Hebrew sefer with right-to-left binding, a threaded primary text story, print margins, and reusable Torah-text paragraph styles",
             always,
             |s, p| {
-                let mut args = json!({"preset":"CHOTAM Hebrew Book 17 × 24 cm"});
+                let mut args = json!({"preset":"CHOTAM Hebrew Book 17 × 24 cm", "pages":20});
                 if let Some(pages) = p.get("pages") {
                     args["pages"] = pages.clone();
                 }
