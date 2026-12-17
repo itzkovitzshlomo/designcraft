@@ -5,6 +5,7 @@ use std::sync::{Arc, RwLock};
 
 use designcraft_doc::{Capitalization, CharProps, Kerning, Leading, Position, Story, Styles, story};
 use designcraft_fonts::{FaceRef, Feature, FontFace, ScopedFonts, ShapedGlyph, feature};
+use unicode_properties::{GeneralCategoryGroup, UnicodeGeneralCategory};
 
 use crate::RunStyle;
 
@@ -812,7 +813,7 @@ fn features_for(p: &CharProps) -> Vec<Feature> {
 }
 
 fn is_mark(c: char) -> bool {
-    unicode_bidi::bidi_class(c) == unicode_bidi::BidiClass::NSM || matches!(c, '\u{200C}' | '\u{200D}')
+    c.general_category_group() == GeneralCategoryGroup::Mark || matches!(c, '\u{200C}' | '\u{200D}')
 }
 
 fn composite_props(db: &ScopedFonts<'_>, base: &CharProps, entry: Option<&designcraft_doc::cjk::CompositeFontEntry>) -> CharProps {
@@ -1841,7 +1842,20 @@ fn overlay_bands(overlays: &[(std::ops::Range<usize>, String)]) -> Vec<(usize, V
 
 #[cfg(test)]
 mod tests {
-    use super::{joins_after_cluster, overlay_bands};
+    use super::{is_mark, joins_after_cluster, overlay_bands};
+
+    #[test]
+    fn hebrew_vowels_and_cantillation_are_recognized_as_marks() {
+        // Hebrew points (niqqud), shin/sin dots and representative cantillation signs.
+        for mark in [
+            '\u{05B0}', '\u{05B1}', '\u{05B4}', '\u{05B7}', '\u{05BC}',
+            '\u{05C1}', '\u{05C2}', '\u{0591}', '\u{0592}', '\u{05AF}',
+        ] {
+            assert!(is_mark(mark), "not recognized as a combining mark: U+{:04X}", mark as u32);
+        }
+        assert!(!is_mark('א'));
+        assert!(!is_mark(' '));
+    }
 
     /// The band sweep finds the same overlays, in the same order, as checking every overlay at
     /// each boundary.
