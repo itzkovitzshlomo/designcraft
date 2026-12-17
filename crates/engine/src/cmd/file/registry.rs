@@ -9,6 +9,27 @@ use super::{CommandSpec, PRESETS, Value, always, bad, cmd, has_doc, json, ok, st
 pub fn specs() -> Vec<CommandSpec> {
     vec![
         cmd!(
+            noundo "chotam.file.newTorahText",
+            "New CHOTAM Torah Text",
+            ["File", "New"],
+            None,
+            "{pages?: number, columns?: number, title?: string} — creates an ordinary single-flow Hebrew sefer with right-to-left binding, a threaded primary text story, print margins, and reusable Torah-text paragraph styles",
+            always,
+            |s, p| {
+                let mut args = json!({"preset":"CHOTAM Hebrew Book 17 × 24 cm"});
+                if let Some(pages) = p.get("pages") {
+                    args["pages"] = pages.clone();
+                }
+                if let Some(columns) = p.get("columns") {
+                    args["columns"] = columns.clone();
+                }
+                if let Some(title) = p.get("title") {
+                    args["title"] = title.clone();
+                }
+                file_new(s, &args)
+            }
+        ),
+        cmd!(
             noundo "chotam.file.newHebrewBook",
             "New CHOTAM Hebrew Book (17 × 24 cm)",
             ["File", "New"],
