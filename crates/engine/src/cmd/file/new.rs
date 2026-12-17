@@ -488,3 +488,34 @@ mod hyphenation_default_tests {
         assert_eq!(hyph_flags(&s.doc().unwrap().doc), (true, true, true));
     }
 }
+
+
+#[cfg(test)]
+mod chotam_new_book_command_tests {
+    use super::*;
+
+    #[test]
+    fn command_creates_17_by_24_cm_rtl_two_column_book() {
+        let mut session = Session::new();
+        session
+            .execute("chotam.file.newHebrewBook", &json!({}))
+            .unwrap();
+        let state = session.doc().unwrap();
+        let doc = &state.doc;
+        let cm = 72.0 / 2.54;
+
+        assert!((doc.settings.page_width - 17.0 * cm).abs() < 0.001);
+        assert!((doc.settings.page_height - 24.0 * cm).abs() < 0.001);
+        assert!(doc.settings.facing_pages);
+        assert!(doc.settings.right_to_left_binding);
+        assert_eq!(doc.page_count(), 1);
+
+        let parent = doc.parents.first().expect("new document has a parent spread");
+        let page = parent.pages.first().expect("parent spread has a page");
+        assert_eq!(page.columns.count, 2);
+        assert!((page.margins.top - 2.2 * cm).abs() < 0.001);
+        assert!((page.margins.bottom - 2.2 * cm).abs() < 0.001);
+        assert!((page.margins.inside - 2.5 * cm).abs() < 0.001);
+        assert!((page.margins.outside - 2.0 * cm).abs() < 0.001);
+    }
+}
