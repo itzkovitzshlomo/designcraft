@@ -159,7 +159,7 @@ pub fn specs() -> Vec<CommandSpec> {
                             let mut offset = 0usize;
                             let ranges: Vec<(usize, std::ops::Range<usize>, bool)> = story
                                 .text
-                                .split('\\n')
+                                .split('\n')
                                 .enumerate()
                                 .map(|(index, paragraph)| {
                                     let range = offset..offset + paragraph.len();
