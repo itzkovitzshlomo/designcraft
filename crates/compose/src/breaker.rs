@@ -312,7 +312,12 @@ fn is_cjk(c: char) -> bool {
 fn kinsoku_allows(a: char, b: char) -> bool {
     const NO_START: &str = "、。，．・：；？！ー）」』】〕〉》｝］〙〗ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ々〻ゝゞヽヾ!),.:;?]}";
     const NO_END: &str = "（「『【〔〈《｛［〘〖([{";
-    !NO_START.contains(b) && !NO_END.contains(a)
+    // Hebrew punctuation is attached to its word in traditional book typography.
+    // Maqaf (־) binds both neighbours; geresh/gershayim, paseq and sof-pasuq
+    // must not be stranded at the beginning of a line.
+    let hebrew_no_start = matches!(b, '\u{05BE}' | '\u{05C0}' | '\u{05C3}' | '\u{05F3}' | '\u{05F4}');
+    let hebrew_no_end = matches!(a, '\u{05BE}' | '\u{05C0}' | '\u{05F3}' | '\u{05F4}');
+    !NO_START.contains(b) && !NO_END.contains(a) && !hebrew_no_start && !hebrew_no_end
 }
 
 /// Hangul: Jamo, compatibility Jamo, the syllables, and Jamo Extended-A/B. Shared with the
@@ -576,7 +581,7 @@ fn items(text: &str, glyphs: &[Glyph], hyph_after: &[bool], emergency_after: &[b
         it.push(bx);
         ig.push(i);
         let next_is_space = glyphs.get(i + 1).is_none_or(|n| n.is_space());
-        if i + 1 < n && !next_is_space && !g.no_break && g.break_after != Some(false) {
+        if i + 1 < n && !next_is_space && !g.no_break && g.break_after != Some(false) && kinsoku_allows(g.ch, glyphs[i + 1].ch) {
             if matches!(g.ch, '-' | '\u{2010}') {
                 let mut p = Item::penalty(0.0, 50.0, true);
                 p.hang = right_hang(g, sp);
@@ -715,6 +720,7 @@ fn overlong_words(items: &[Item], ig: &[usize], glyphs: &[Glyph], measure: f64) 
                         let ok = !g.no_break
                             && !one_char
                             && g.break_after != Some(false)
+                            && kinsoku_allows(g.ch, next.ch)
                             && next.ch != SOFT_HYPHEN
                             && !is_forced(next.ch)
                             && kinsoku_allows(g.ch, next.ch);
@@ -1236,7 +1242,7 @@ pub fn greedy(
             }
             x += adv;
             shrink += sp.box_elastic(g, glyphs.get(i + 1)).1.iter().sum::<f64>();
-            if i + 1 < n && !glyphs[i + 1].is_space() && !g.no_break && g.break_after != Some(false) {
+            if i + 1 < n && !glyphs[i + 1].is_space() && !g.no_break && g.break_after != Some(false) && kinsoku_allows(g.ch, glyphs[i + 1].ch) {
                 if g.ch == SOFT_HYPHEN {
                     if may_hyphenate(hyphens) {
                         // Line layout draws the hyphen after `line.last()`, this soft hyphen, in its
@@ -1335,6 +1341,23 @@ mod tests {
     use super::*;
 
     #[test]
+    #[test]
+    fn hebrew_punctuation_stays_attached_to_its_word() {
+        // Maqaf joins both sides; Hebrew punctuation marks attach to the preceding word.
+        for (left, right) in [
+            ('א', '\u{05BE}'),
+            ('\u{05BE}', 'ב'),
+            ('א', '\u{05F3}'),
+            ('א', '\u{05F4}'),
+            ('א', '\u{05C0}'),
+            ('א', '\u{05C3}'),
+        ] {
+            assert!(!kinsoku_allows(left, right), "break allowed at {left:?}|{right:?}");
+        }
+        assert!(kinsoku_allows('א', 'ב'));
+        assert!(kinsoku_allows(' ', 'א'));
+    }
+
     fn alphabetic_and_extended_marks_do_not_add_dot_break_letters() {
         assert!('\u{0345}'.is_alphabetic());
         assert!('\u{093E}'.is_alphabetic());
