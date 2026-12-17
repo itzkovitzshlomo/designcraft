@@ -135,6 +135,50 @@ pub fn specs() -> Vec<CommandSpec> {
                 })
             }
         ),
+        cmd!(
+            "chotam.hebrewParagraph.autoDetect",
+            "Detect and Format Hebrew Paragraphs",
+            ["Type"],
+            None,
+            "{} — detects Hebrew letters and vowel points, then applies RTL World-Ready body settings only to Hebrew paragraphs in the selection",
+            has_text_or_frames,
+            |s, _| {
+                let targets = crate::cmd::text::format_targets_pub(s);
+                if targets.is_empty() {
+                    return Err(bad("chotam.hebrewParagraph.autoDetect", "select text or a text frame"));
+                }
+                let attrs = designcraft_doc::chotam::hebrew_paragraph_attrs(
+                    designcraft_doc::chotam::HebrewParagraphRole::Body,
+                );
+                s.edit(|d, _| {
+                    let mut applied = 0usize;
+                    for target in &targets {
+                        if let Some(story) = d.text_story_mut(target.story, target.cell) {
+                            let first = story.para_at(target.range.start);
+                            let last = story.para_at(target.range.end.max(target.range.start));
+                            let mut offset = 0usize;
+                            let ranges: Vec<(usize, std::ops::Range<usize>, bool)> = story
+                                .text
+                                .split('\\n')
+                                .enumerate()
+                                .map(|(index, paragraph)| {
+                                    let range = offset..offset + paragraph.len();
+                                    offset = range.end + 1;
+                                    (index, range, designcraft_doc::chotam::contains_hebrew(paragraph))
+                                })
+                                .collect();
+                            for (index, range, contains_hebrew) in ranges {
+                                if contains_hebrew && (first..=last).contains(&index) {
+                                    story.format_paras(range, |format| format.para.merge(&attrs));
+                                    applied += 1;
+                                }
+                            }
+                        }
+                    }
+                    ok(json!({"paragraphsFormatted": applied}))
+                })
+            }
+        ),
         cmd!("style.paragraph.apply", "Apply Paragraph Style", [], None, "{name, clearOverrides?: bool}", has_text_or_frames, apply_para),
         cmd!(
             "style.character.apply",
