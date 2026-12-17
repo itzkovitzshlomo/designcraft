@@ -123,12 +123,19 @@ pub fn install_hebrew_book_styles(styles: &mut Styles) -> (Vec<String>, Vec<Stri
         if styles.paragraph.iter().any(|style| style.name == name) {
             preserved.push(name.to_string());
         } else {
+            let mut chars = hebrew_book_char_attrs();
+            chars.size = match role {
+                HebrewParagraphRole::Heading | HebrewParagraphRole::SectionHeading => 14.0,
+                HebrewParagraphRole::Subheading => 12.0,
+                HebrewParagraphRole::Footnote => 9.0,
+                _ => 11.0,
+            };
             styles.paragraph.push(ParagraphStyle {
                 name: name.to_string(),
                 based_on: None,
                 next_style: None,
                 para: hebrew_paragraph_attrs(role),
-                chars: hebrew_book_char_attrs(),
+                chars,
                 shortcut: String::new(),
             });
             created.push(name.to_string());
