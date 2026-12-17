@@ -154,11 +154,13 @@ pub fn install_hebrew_book_styles(styles: &mut Styles) -> (Vec<String>, Vec<Stri
 /// on documents that already exist.
 pub fn hebrew_footnote_options() -> crate::notes::FootnoteOptions {
     let mut options = crate::notes::FootnoteOptions::default();
+    // Torah books conventionally use Hebrew-letter note references rather than Arabic digits.
+    options.style = crate::attrs::NumberStyle::Hebrew;
     options.para_style = "CHOTAM/הערת שוליים".into();
     options.space_before = 5.0 * 72.0 / 25.4; // 5 mm
     options.space_between = 1.5 * 72.0 / 25.4; // 1.5 mm
     options.rule.weight = 0.5;
-    options.rule.width = 33.0; // percent of the text measure
+    options.rule.width = 33.0; // 33 pt short separator rule; NoteRule::width is an absolute length
     options.rule.offset = 4.0;
     options
 }
@@ -201,6 +203,17 @@ mod tests {
             assert_eq!(attrs.direction, Some(TextDirection::RightToLeft));
             assert_eq!(attrs.align, Some(Align::FullyJustified));
         }
+    }
+
+    #[test]
+    fn hebrew_footnote_profile_uses_hebrew_numbering_and_note_style() {
+        let options = hebrew_footnote_options();
+        assert_eq!(options.style, crate::attrs::NumberStyle::Hebrew);
+        assert_eq!(options.para_style, "CHOTAM/הערת שוליים");
+        assert!((options.space_before - 5.0 * 72.0 / 25.4).abs() < 1e-9);
+        assert!((options.space_between - 1.5 * 72.0 / 25.4).abs() < 1e-9);
+        assert_eq!(options.rule.weight, 0.5);
+        assert_eq!(options.rule.width, 33.0);
     }
 
     #[test]
