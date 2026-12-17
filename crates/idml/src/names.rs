@@ -638,6 +638,7 @@ pub fn number_style_out(n: NumberStyle) -> &'static str {
         NumberStyle::LowerLetters => "LowerLetters",
         NumberStyle::Symbols => "Symbols",
         NumberStyle::Kanji => "Kanji",
+        NumberStyle::Hebrew => "Hebrew",
     }
 }
 pub fn number_style_in(s: &str) -> NumberStyle {
@@ -651,6 +652,7 @@ pub fn number_style_in(s: &str) -> NumberStyle {
         "LowerLetters" => NumberStyle::LowerLetters,
         "Symbols" => NumberStyle::Symbols,
         "Kanji" => NumberStyle::Kanji,
+        "Hebrew" => NumberStyle::Hebrew,
         _ => NumberStyle::Arabic,
     }
 }
