@@ -714,7 +714,7 @@ fn list_numbering(pp: &designcraft_doc::ParaProps) -> krilla::tagging::ListNumbe
             NumberStyle::LowerRoman => L::LowerRoman,
             NumberStyle::UpperLetters => L::UpperAlpha,
             NumberStyle::LowerLetters => L::LowerAlpha,
-            NumberStyle::Symbols | NumberStyle::Kanji => L::None,
+            NumberStyle::Symbols | NumberStyle::Kanji | NumberStyle::Hebrew => L::None,
         },
     }
 }
