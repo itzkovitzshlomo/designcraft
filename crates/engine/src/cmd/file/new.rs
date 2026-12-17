@@ -524,6 +524,14 @@ mod chotam_new_book_command_tests {
         if let Some(story_id) = primary_story {
             assert_eq!(doc.stories.get(&story_id).map(|story| story.frames.len()), Some(3));
             assert_eq!(doc.stories.get(&story_id).map(|story| story.direction), Some(designcraft_doc::TextDirection::RightToLeft));
+            let columns = doc
+                .stories
+                .get(&story_id)
+                .and_then(|story| story.frames.first())
+                .and_then(|frame| doc.item(*frame))
+                .and_then(|item| item.text_frame())
+                .map(|frame| frame.options.columns);
+            assert_eq!(columns, Some(2));
         }
         assert!(doc.styles.paragraph.iter().any(|style| style.name == "CHOTAM/גוף הטקסט"));
         assert!(doc.styles.paragraph.iter().any(|style| style.name == "CHOTAM/רמ״א"));
