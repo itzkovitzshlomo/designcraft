@@ -31,6 +31,9 @@ fn new_document_settings(s: &Session, p: &Value) -> Result<NewDocument> {
 /// which is why `ParaProps` keeps the IDML defaults (on).
 fn new_document(nd: &NewDocument) -> Document {
     let mut d = Document::new(nd);
+    if nd.right_to_left_binding && nd.primary_text_frame {
+        designcraft_doc::chotam::install_hebrew_book_styles(Arc::make_mut(&mut d.styles));
+    }
     if let Some(st) = Arc::make_mut(&mut d.styles).para_mut(designcraft_doc::BASIC_PARAGRAPH) {
         st.para.hyph_capitalized = Some(false);
         st.para.hyph_last_word = Some(false);
@@ -509,6 +512,8 @@ mod chotam_new_book_command_tests {
         assert!(doc.settings.facing_pages);
         assert!(doc.settings.right_to_left_binding);
         assert_eq!(doc.page_count(), 1);
+        assert!(doc.styles.paragraph.iter().any(|style| style.name == "CHOTAM/גוף הטקסט"));
+        assert!(doc.styles.paragraph.iter().any(|style| style.name == "CHOTAM/רמ״א"));
 
         assert!(!doc.parents.is_empty());
         let parent = &doc.parents[0];
