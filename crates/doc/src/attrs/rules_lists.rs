@@ -297,6 +297,14 @@ fn hebrew_group(mut n: u32) -> String {
             n -= value;
         }
     }
+    if n == 15 {
+        out.push_str("טו");
+        return out;
+    }
+    if n == 16 {
+        out.push_str("טז");
+        return out;
+    }
     for (value, letter) in TENS {
         if n >= value {
             out.push(letter);
