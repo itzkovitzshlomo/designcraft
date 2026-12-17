@@ -15,7 +15,7 @@ const NUMBER_CHARS: u16 = 11;
 const MARKER_CHARS: u16 = 19;
 
 /// The page numbering styles and how the Style menus show them.
-const STYLES: [(NumberStyle, &str); 8] = [
+const STYLES: [(NumberStyle, &str); 9] = [
     (NumberStyle::Arabic, "1, 2, 3, 4…"),
     (NumberStyle::UpperRoman, "I, II, III, IV…"),
     (NumberStyle::LowerRoman, "i, ii, iii, iv…"),
@@ -24,6 +24,7 @@ const STYLES: [(NumberStyle, &str); 8] = [
     (NumberStyle::ArabicLeadingZero, "01, 02, 03…"),
     (NumberStyle::ArabicThreeDigits, "001, 002, 003…"),
     (NumberStyle::ArabicFourDigits, "0001, 0002, 0003…"),
+    (NumberStyle::Hebrew, "א׳, ב׳, ג׳…"),
 ];
 
 /// Open the dialog for the section at the page in view.
