@@ -63,6 +63,62 @@ pub fn specs() -> Vec<CommandSpec> {
             }
         ),
         cmd!(
+            "chotam.layout.shulchanAruch.create",
+            "Create Shulchan Aruch Page Layout",
+            ["Layout", "CHOTAM"],
+            None,
+            "{sideCommentary?: bool, bottomCommentary?: bool} — creates independent RTL text frames for the central Mechaber/Rema stream, left and right commentaries, and paired bottom commentaries on the active page",
+            has_doc,
+            |s, p| {
+                let (page, spread_index) = {
+                    let d = s.doc()?;
+                    let (si, spread) = d.spreads.iter().enumerate().find(|(_, sp)| !sp.pages.is_empty())
+                        .ok_or_else(|| bad("chotam.layout.shulchanAruch.create", "document has no page"))?;
+                    (spread.pages[0].clone(), si)
+                };
+                let area = page.margin_rect();
+                let side = bool_or(p, "sideCommentary", true);
+                let bottom = bool_or(p, "bottomCommentary", true);
+                let side_w = if side { area.width() * 0.205 } else { 0.0 };
+                let gap = (area.width() * 0.018).min(12.0);
+                let central_x0 = area.x0 + side_w + gap;
+                let central_x1 = area.x1 - side_w - gap;
+                let bottom_h = if bottom { area.height() * 0.19 } else { 0.0 };
+                let body_bottom = area.y1 - bottom_h - if bottom { gap } else { 0.0 };
+                if central_x1 <= central_x0 || body_bottom <= area.y0 {
+                    return Err(bad("chotam.layout.shulchanAruch.create", "page margins leave insufficient space for this layout"));
+                }
+                let mut frames = Vec::new();
+                let mut add = |rect: [f64; 4], label: &str| -> Result<()> {
+                    let result = s.execute("frame.create", &json!({
+                        "spread": spread_index,
+                        "rect": rect,
+                        "content": "text",
+                        "text": "",
+                        "caret": false
+                    }))?;
+                    frames.push(json!({"role": label, "frame": result.get("id").cloned(), "story": result.get("story").cloned()}));
+                    Ok(())
+                };
+                add([central_x0, area.y0, central_x1, body_bottom], "mechaber-and-rema")?;
+                if side {
+                    add([area.x0, area.y0, area.x0 + side_w, body_bottom], "left-commentary")?;
+                    add([area.x1 - side_w, area.y0, area.x1, body_bottom], "right-commentary")?;
+                }
+                if bottom {
+                    let half = (central_x1 - central_x0 - gap) / 2.0;
+                    add([central_x0, body_bottom + gap, central_x0 + half, area.y1], "bottom-commentary-a")?;
+                    add([central_x0 + half + gap, body_bottom + gap, central_x1, area.y1], "bottom-commentary-b")?;
+                }
+                Ok(json!({
+                    "layout": "shulchanAruch",
+                    "page": page.id.0,
+                    "frames": frames,
+                    "note": "Frames are independent text stories. Automatic contour wrapping, cross-flow knee continuation, and paired commentary synchronization are not yet wired."
+                }))
+            }
+        ),
+        cmd!(
             "style.exportTag",
             "Export Tagging",
             [],
