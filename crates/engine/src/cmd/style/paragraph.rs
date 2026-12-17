@@ -1705,7 +1705,7 @@ mod chotam_hebrew_preset_tests {
         session
             .execute(
                 "text.select",
-                &json!({"story":frame["story"],"anchor":0,"focus":18}),
+                &json!({"story":frame["story"],"anchor":0,"focus":30}),
             )
             .unwrap();
 
@@ -1734,7 +1734,7 @@ mod chotam_hebrew_preset_tests {
         session
             .execute(
                 "text.select",
-                &json!({"story":frame["story"],"anchor":0,"focus":4}),
+                &json!({"story":frame["story"],"anchor":0,"focus":8}),
             )
             .unwrap();
         let before = session.doc().unwrap().doc.clone();
