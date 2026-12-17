@@ -90,6 +90,15 @@ pub fn hebrew_paragraph_attrs(role: HebrewParagraphRole) -> ParaAttrs {
     attrs
 }
 
+/// Character defaults for ordinary Torah-text documents.
+pub fn hebrew_book_char_attrs() -> CharAttrs {
+    CharAttrs {
+        font_family: "Frank Ruhl CLM".into(),
+        size: 11.0,
+        ..CharAttrs::default()
+    }
+}
+
 /// Install the standard reusable paragraph styles for a Hebrew sefer.
 ///
 /// Existing styles with these names are preserved so a user can customize them
@@ -119,7 +128,7 @@ pub fn install_hebrew_book_styles(styles: &mut Styles) -> (Vec<String>, Vec<Stri
                 based_on: None,
                 next_style: None,
                 para: hebrew_paragraph_attrs(role),
-                chars: CharAttrs::default(),
+                chars: hebrew_book_char_attrs(),
                 shortcut: String::new(),
             });
             created.push(name.to_string());
