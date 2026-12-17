@@ -155,7 +155,8 @@ pub fn specs() -> Vec<CommandSpec> {
                     for target in &targets {
                         if let Some(story) = d.text_story_mut(target.story, target.cell) {
                             let first = story.para_at(target.range.start);
-                            let last = story.para_at(target.range.end.max(target.range.start));
+                            let last_byte = if target.range.is_empty() { target.range.start } else { target.range.end.saturating_sub(1) };
+                            let last = story.para_at(last_byte);
                             let mut offset = 0usize;
                             let ranges: Vec<(usize, std::ops::Range<usize>, bool)> = story
                                 .text
