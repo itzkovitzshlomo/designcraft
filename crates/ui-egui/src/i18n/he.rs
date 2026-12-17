@@ -3309,6 +3309,8 @@ pub(super) const TABLE: &[(&str, &str)] = &[
     ("Special Characters", "תווים מיוחדים"),
     ("Placed PDF Page…", "עמוד PDF ממוקם…"),
     ("Alternating Fills…", "מילויים לסירוגין…"),
+    ("Apply CHOTAM Hebrew Paragraph Preset…", "החלת תבנית פסקה עברית של כתר…"),
+    ("Detect and Format Hebrew Paragraphs", "זיהוי ועיצוב פסקאות בעברית"),
 ];
 
 pub(super) const CONTEXT: &[(&str, &str, &str)] = &[
