@@ -3,7 +3,8 @@
 //! These presets are explicit paragraph overrides. They do not change DesignCraft's
 //! document-wide defaults and therefore do not alter non-Hebrew documents.
 
-use crate::attrs::{Align, Composer, ParaAttrs, TextDirection};
+use crate::attrs::{Align, CharAttrs, Composer, ParaAttrs, TextDirection};
+use crate::styles::{ParagraphStyle, Styles};
 
 /// Semantic role of a paragraph in a Hebrew book.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -52,6 +53,40 @@ pub fn hebrew_paragraph_attrs(role: HebrewParagraphRole) -> ParaAttrs {
     }
 
     attrs
+}
+
+/// Install the standard reusable paragraph styles for a Hebrew sefer.
+///
+/// Existing styles with these names are preserved so a user can customize them
+/// after installation without a later document setup silently overwriting them.
+pub fn install_hebrew_book_styles(styles: &mut Styles) -> (Vec<String>, Vec<String>) {
+    let definitions = [
+        ("CHOTAM/גוף הטקסט", HebrewParagraphRole::Body),
+        ("CHOTAM/כותרת", HebrewParagraphRole::Heading),
+        ("CHOTAM/מפרש", HebrewParagraphRole::Commentary),
+        ("CHOTAM/מחבר", HebrewParagraphRole::Source),
+        ("CHOTAM/רמ״א", HebrewParagraphRole::Gloss),
+    ];
+    let mut created = Vec::new();
+    let mut preserved = Vec::new();
+
+    for (name, role) in definitions {
+        if styles.paragraph.iter().any(|style| style.name == name) {
+            preserved.push(name.to_string());
+        } else {
+            styles.paragraph.push(ParagraphStyle {
+                name: name.to_string(),
+                based_on: None,
+                next_style: None,
+                para: hebrew_paragraph_attrs(role),
+                chars: CharAttrs::default(),
+                shortcut: String::new(),
+            });
+            created.push(name.to_string());
+        }
+    }
+
+    (created, preserved)
 }
 
 /// Detect Hebrew letters and combining marks without changing the source text.
