@@ -501,7 +501,7 @@ mod chotam_new_book_command_tests {
     fn command_creates_17_by_24_cm_rtl_two_column_book() {
         let mut session = Session::new();
         session
-            .execute("chotam.file.newHebrewBook", &json!({}))
+            .execute("chotam.file.newHebrewBook", &json!({"pages":3,"title":"Test Sefer"}))
             .unwrap();
         let state = session.doc().unwrap();
         let doc = &state.doc;
@@ -511,7 +511,14 @@ mod chotam_new_book_command_tests {
         assert!((doc.settings.page_height - 24.0 * cm).abs() < 0.001);
         assert!(doc.settings.facing_pages);
         assert!(doc.settings.right_to_left_binding);
-        assert_eq!(doc.page_count(), 1);
+        assert_eq!(doc.page_count(), 3);
+        assert_eq!(doc.title, "Test Sefer");
+        let primary_story = doc.settings.primary_story;
+        assert!(primary_story.is_some());
+        if let Some(story_id) = primary_story {
+            assert_eq!(doc.stories.get(&story_id).map(|story| story.frames.len()), Some(3));
+            assert_eq!(doc.stories.get(&story_id).map(|story| story.direction), Some(designcraft_doc::TextDirection::RightToLeft));
+        }
         assert!(doc.styles.paragraph.iter().any(|style| style.name == "CHOTAM/גוף הטקסט"));
         assert!(doc.styles.paragraph.iter().any(|style| style.name == "CHOTAM/רמ״א"));
 
