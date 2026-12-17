@@ -103,6 +103,44 @@ pub fn specs() -> Vec<CommandSpec> {
             }
         ),
         cmd!(
+            "chotam.hebrewStyles.install",
+            "Install CHOTAM Hebrew Book Styles",
+            ["Type"],
+            None,
+            "{} — adds reusable paragraph styles for body text, headings, commentary, Mechaber, and Rema; existing styles are preserved",
+            has_doc,
+            |s, _| {
+                let definitions = [
+                    ("CHOTAM/גוף הטקסט", designcraft_doc::chotam::HebrewParagraphRole::Body),
+                    ("CHOTAM/כותרת", designcraft_doc::chotam::HebrewParagraphRole::Heading),
+                    ("CHOTAM/מפרש", designcraft_doc::chotam::HebrewParagraphRole::Commentary),
+                    ("CHOTAM/מחבר", designcraft_doc::chotam::HebrewParagraphRole::Source),
+                    ("CHOTAM/רמ״א", designcraft_doc::chotam::HebrewParagraphRole::Gloss),
+                ];
+                s.edit(|d, _| {
+                    let styles = d.styles_mut();
+                    let mut created = Vec::new();
+                    let mut preserved = Vec::new();
+                    for (name, role) in definitions {
+                        if styles.paragraph.iter().any(|style| style.name == name) {
+                            preserved.push(name);
+                        } else {
+                            styles.paragraph.push(ParagraphStyle {
+                                name: name.into(),
+                                based_on: None,
+                                next_style: None,
+                                para: designcraft_doc::chotam::hebrew_paragraph_attrs(role),
+                                chars: CharAttrs::default(),
+                                shortcut: String::new(),
+                            });
+                            created.push(name);
+                        }
+                    }
+                    ok(json!({"created": created, "preserved": preserved}))
+                })
+            }
+        ),
+        cmd!(
             "chotam.hebrewParagraph.apply",
             "Apply CHOTAM Hebrew Paragraph Preset…",
             ["Type"],
