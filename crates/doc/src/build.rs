@@ -235,6 +235,12 @@ impl Document {
         d.repaginate();
         if nd.primary_text_frame {
             d.add_primary_frames(nd.columns, nd.gutter);
+            if nd.right_to_left_binding
+                && let Some(story_id) = d.settings.primary_story
+                && let Some(story) = d.stories.get_mut(&story_id)
+            {
+                Arc::make_mut(story).direction = crate::TextDirection::RightToLeft;
+            }
         }
         d
     }
