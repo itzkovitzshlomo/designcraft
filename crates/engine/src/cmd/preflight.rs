@@ -424,6 +424,45 @@ fn ruby_kenten_issue(ruby: bool, kenten: bool) -> Option<Issue> {
 
 pub fn check_document(d: &Document, cache: &Cache, document: Option<&std::path::Path>, min_ppi: f64, links: &mut LinkListChecks) -> Vec<Issue> {
     let mut out = Vec::new();
+    // Footnote text is composed independently of its parent story. Check its selected
+    // paragraph style as well, otherwise a Hebrew main story can pass preflight while
+    // its notes silently inherit left-to-right composition or automatic hyphenation.
+    let has_hebrew_footnotes = d.stories.values().flat_map(|story| story.notes.iter()).any(|note| {
+        designcraft_doc::chotam::contains_hebrew(&note.text.text)
+    });
+    if has_hebrew_footnotes {
+        let note_style = &d.footnote_options.para_style;
+        if d.styles.para(note_style).is_none() {
+            out.push(Issue {
+                severity: "error",
+                kind: "missingFootnoteStyle",
+                message: format!("Missing footnote paragraph style: {note_style}"),
+                item: None,
+                page: None,
+            });
+        } else {
+            let (para, _) = d.styles.resolve_para_style(note_style);
+            let mut problems = Vec::new();
+            if para.direction != designcraft_doc::TextDirection::RightToLeft {
+                problems.push("direction is not right-to-left");
+            }
+            if !para.world_ready {
+                problems.push("World-Ready composition is disabled");
+            }
+            if para.hyphenate {
+                problems.push("hyphenation is enabled");
+            }
+            if !problems.is_empty() {
+                out.push(Issue {
+                    severity: "warning",
+                    kind: "footnoteTypography",
+                    message: format!("Hebrew footnote style {note_style:?}: {}; CHOTAM recommends RTL, World-Ready composition, and disabled hyphenation", problems.join(", ")),
+                    item: None,
+                    page: None,
+                });
+            }
+        }
+    }
     // Stories: overset and fonts.
     let mut missing_fonts: Vec<String> = Vec::new();
     let mut unsupported_typography = std::collections::BTreeSet::new();
