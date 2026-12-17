@@ -872,3 +872,15 @@ mod toc_separator_tests {
         assert_eq!(toc_separator_in("^^y ^q ^"), "^y ^q ^");
     }
 }
+
+
+#[cfg(test)]
+mod hebrew_number_style_tests {
+    use super::*;
+
+    #[test]
+    fn hebrew_number_style_round_trips_through_idml_name_mapping() {
+        assert_eq!(number_style_out(NumberStyle::Hebrew), "Hebrew");
+        assert_eq!(number_style_in("Hebrew"), NumberStyle::Hebrew);
+    }
+}
