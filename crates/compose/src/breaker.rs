@@ -722,8 +722,7 @@ fn overlong_words(items: &[Item], ig: &[usize], glyphs: &[Glyph], measure: f64) 
                             && g.break_after != Some(false)
                             && kinsoku_allows(g.ch, next.ch)
                             && next.ch != SOFT_HYPHEN
-                            && !is_forced(next.ch)
-                            && kinsoku_allows(g.ch, next.ch);
+                            && !is_forced(next.ch);
                         if let Some(m) = marks.get_mut(i) {
                             *m = ok;
                         }
@@ -1340,7 +1339,6 @@ pub fn balanced(text: &str, glyphs: &[Glyph], hyph_after: &[bool], sp: &Spacing,
 mod tests {
     use super::*;
 
-    #[test]
     #[test]
     fn hebrew_punctuation_stays_attached_to_its_word() {
         // Maqaf joins both sides; Hebrew punctuation marks attach to the preceding word.
