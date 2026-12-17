@@ -178,7 +178,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Apply CHOTAM Hebrew Paragraph Preset…",
             ["Type"],
             None,
-            "{role?: body|heading|commentary|source|gloss} — applies explicit RTL and World-Ready settings to selected text or text frames",
+            "{role?: body|heading|commentary|source|gloss|sectionHeading|subheading|quote|opening|footnote} — applies the selected Hebrew paragraph role with explicit RTL and World-Ready settings",
             has_text_or_frames,
             |s, p| {
                 let role_name = str_param(p, "role").unwrap_or("body").to_string();
@@ -188,7 +188,12 @@ pub fn specs() -> Vec<CommandSpec> {
                     "commentary" => designcraft_doc::chotam::HebrewParagraphRole::Commentary,
                     "source" => designcraft_doc::chotam::HebrewParagraphRole::Source,
                     "gloss" => designcraft_doc::chotam::HebrewParagraphRole::Gloss,
-                    _ => return Err(bad("chotam.hebrewParagraph.apply", "role must be body, heading, commentary, source, or gloss")),
+                    "sectionHeading" => designcraft_doc::chotam::HebrewParagraphRole::SectionHeading,
+                    "subheading" => designcraft_doc::chotam::HebrewParagraphRole::Subheading,
+                    "quote" => designcraft_doc::chotam::HebrewParagraphRole::Quote,
+                    "opening" => designcraft_doc::chotam::HebrewParagraphRole::Opening,
+                    "footnote" => designcraft_doc::chotam::HebrewParagraphRole::Footnote,
+                    _ => return Err(bad("chotam.hebrewParagraph.apply", "role must be body, heading, commentary, source, gloss, sectionHeading, subheading, quote, opening, or footnote")),
                 };
                 let attrs = designcraft_doc::chotam::hebrew_paragraph_attrs(role);
                 let targets = crate::cmd::text::format_targets_pub(s);
