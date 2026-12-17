@@ -145,6 +145,24 @@ pub fn install_hebrew_book_styles(styles: &mut Styles) -> (Vec<String>, Vec<Stri
     (created, preserved)
 }
 
+
+/// Standard footnote layout for an ordinary Hebrew sefer.
+///
+/// Measurements are stored in points (1 inch = 72 pt). The values are
+/// intentionally centralized here so document creation and future import
+/// normalization can share one profile without changing the editable options
+/// on documents that already exist.
+pub fn hebrew_footnote_options() -> crate::notes::FootnoteOptions {
+    let mut options = crate::notes::FootnoteOptions::default();
+    options.para_style = "CHOTAM/הערת שוליים".into();
+    options.space_before = 5.0 * 72.0 / 25.4; // 5 mm
+    options.space_between = 1.5 * 72.0 / 25.4; // 1.5 mm
+    options.rule.weight = 0.5;
+    options.rule.width = 33.0; // percent of the text measure
+    options.rule.offset = 4.0;
+    options
+}
+
 /// Detect Hebrew letters and combining marks without changing the source text.
 ///
 /// This is intentionally a script-presence check, not a language classifier:
