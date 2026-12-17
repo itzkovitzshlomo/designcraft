@@ -13,9 +13,18 @@ pub fn specs() -> Vec<CommandSpec> {
             "New CHOTAM Hebrew Book (17 × 24 cm)",
             ["File", "New"],
             None,
-            "{} — creates a print-ready 17 × 24 cm facing-page document with right-to-left binding, two columns, and CHOTAM book margins",
+            "{pages?: number, title?: string} — creates a print-ready 17 × 24 cm facing-page document with right-to-left binding, two columns, threaded primary text frames, and CHOTAM book margins",
             always,
-            |s, _| file_new(s, &json!({"preset":"CHOTAM Hebrew Book 17 × 24 cm"}))
+            |s, p| {
+                let mut args = json!({"preset":"CHOTAM Hebrew Book 17 × 24 cm"});
+                if let Some(pages) = p.get("pages") {
+                    args["pages"] = pages.clone();
+                }
+                if let Some(title) = p.get("title") {
+                    args["title"] = title.clone();
+                }
+                file_new(s, &args)
+            }
         ),
         cmd!(noundo "file.new", "Document…", ["File", "New"], Some("Cmd+N"),
             "{preset?: \"Letter\"|\"A4\"|… or a saved preset (file.savePreset), intent?: print|web|mobile, units?: points|picas|inches|inchesDecimal|millimeters|centimeters|ciceros|agates|pixels|q|ha (ruler units only; anything else is refused), width? (pt), height? (pt), pages?, startPage?, facingPages?, binding?: leftToRight|rightToLeft (anything else is refused), columns?, gutter? (pt), margins?: number|{top,bottom,inside,outside} (pt), bleed?, slug?: n | [top, bottom, inside, outside] (pt), title?, primaryTextFrame?: bool} — all size parameters (width, height, gutter, margins, bleed, slug) are in points (72 pt = 1 in, 72/25.4 pt = 1 mm); `units` sets the document's ruler units only",
