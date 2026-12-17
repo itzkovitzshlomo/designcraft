@@ -1,0 +1,104 @@
+//! CHOTAM-specific Hebrew and Hebrew holy-book typography defaults.
+//!
+//! These presets are explicit paragraph overrides. They do not change DesignCraft's
+//! document-wide defaults and therefore do not alter non-Hebrew documents.
+
+use crate::attrs::{Align, Composer, ParaAttrs, TextDirection};
+
+/// Semantic role of a paragraph in a Hebrew book.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum HebrewParagraphRole {
+    /// Main running text, including the primary text of a sefer.
+    #[default]
+    Body,
+    /// Chapter, siman, or section heading.
+    Heading,
+    /// Commentary set alongside or below a primary text.
+    Commentary,
+    /// A distinguished source text (for example, Mechaber).
+    Source,
+    /// A secondary ruling or gloss (for example, Rema).
+    Gloss,
+}
+
+/// Return explicit paragraph overrides for Hebrew book composition.
+///
+/// Hebrew paragraphs must not rely on the application's generic LTR default.
+/// World-Ready remains enabled so bidi ordering and combining-mark shaping are
+/// handled by the composition engine. Hebrew hyphenation is disabled by default.
+pub fn hebrew_paragraph_attrs(role: HebrewParagraphRole) -> ParaAttrs {
+    let mut attrs = ParaAttrs {
+        direction: Some(TextDirection::RightToLeft),
+        world_ready: Some(true),
+        composer: Some(Composer::Paragraph),
+        hyphenate: Some(false),
+        keep_first: Some(2),
+        keep_last: Some(2),
+        ..ParaAttrs::default()
+    };
+
+    match role {
+        HebrewParagraphRole::Body
+        | HebrewParagraphRole::Commentary
+        | HebrewParagraphRole::Source
+        | HebrewParagraphRole::Gloss => {
+            attrs.align = Some(Align::FullyJustified);
+        }
+        HebrewParagraphRole::Heading => {
+            attrs.align = Some(Align::Center);
+            attrs.keep_with_next = Some(1);
+            attrs.keep_lines_together = Some(true);
+        }
+    }
+
+    attrs
+}
+
+/// Detect Hebrew letters and combining marks without changing the source text.
+///
+/// This is intentionally a script-presence check, not a language classifier:
+/// a Hebrew paragraph may also contain Latin words, digits, or punctuation.
+pub fn contains_hebrew(text: &str) -> bool {
+    text.chars().any(|ch| matches!(ch as u32, 0x0590..=0x05FF | 0xFB1D..=0xFB4F))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hebrew_body_is_explicitly_rtl_and_world_ready() {
+        let attrs = hebrew_paragraph_attrs(HebrewParagraphRole::Body);
+        assert_eq!(attrs.direction, Some(TextDirection::RightToLeft));
+        assert_eq!(attrs.world_ready, Some(true));
+        assert_eq!(attrs.composer, Some(Composer::Paragraph));
+        assert_eq!(attrs.hyphenate, Some(false));
+        assert_eq!(attrs.align, Some(Align::FullyJustified));
+    }
+
+    #[test]
+    fn heading_is_kept_with_following_text() {
+        let attrs = hebrew_paragraph_attrs(HebrewParagraphRole::Heading);
+        assert_eq!(attrs.align, Some(Align::Center));
+        assert_eq!(attrs.keep_with_next, Some(1));
+        assert_eq!(attrs.keep_lines_together, Some(true));
+        assert_eq!(attrs.direction, Some(TextDirection::RightToLeft));
+    }
+
+    #[test]
+    fn commentary_and_source_are_rtl_justified() {
+        for role in [HebrewParagraphRole::Commentary, HebrewParagraphRole::Source, HebrewParagraphRole::Gloss] {
+            let attrs = hebrew_paragraph_attrs(role);
+            assert_eq!(attrs.direction, Some(TextDirection::RightToLeft));
+            assert_eq!(attrs.align, Some(Align::FullyJustified));
+        }
+    }
+
+    #[test]
+    fn detects_hebrew_letters_and_niqqud_but_not_latin() {
+        assert!(contains_hebrew("שלום"));
+        assert!(contains_hebrew("בְּרֵאשִׁית"));
+        assert!(!contains_hebrew("English 123"));
+        assert!(contains_hebrew("English שלום"));
+    }
+}
