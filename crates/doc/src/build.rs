@@ -126,6 +126,7 @@ impl NewDocument {
                 height: 24.0 * CM,
                 facing_pages: true,
                 right_to_left_binding: true,
+                primary_text_frame: true,
                 columns: 2,
                 gutter: 0.45 * CM,
                 margins: Margins {
@@ -1922,6 +1923,7 @@ mod chotam_preset_tests {
         assert!((preset.height - 24.0 * cm).abs() < 0.001);
         assert!(preset.right_to_left_binding);
         assert!(preset.facing_pages);
+        assert!(preset.primary_text_frame);
         assert_eq!(preset.columns, 2);
         assert!((preset.margins.top - 2.2 * cm).abs() < 0.001);
         assert!((preset.margins.bottom - 2.2 * cm).abs() < 0.001);
