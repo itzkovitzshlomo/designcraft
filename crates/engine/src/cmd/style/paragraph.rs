@@ -1752,7 +1752,7 @@ mod chotam_hebrew_auto_detect_tests {
     fn auto_detect_formats_only_paragraphs_containing_hebrew() {
         let mut session = Session::new();
         session.execute("file.new", &json!({})).unwrap();
-        let source = "שלום\\nEnglish\\nבְּרֵאשִׁית";
+        let source = "שלום\nEnglish\nבְּרֵאשִׁית";
         let frame = session
             .execute(
                 "frame.create",
@@ -1769,7 +1769,7 @@ mod chotam_hebrew_auto_detect_tests {
         let result = session.execute("chotam.hebrewParagraph.autoDetect", &json!({})).unwrap();
         assert_eq!(result["paragraphsFormatted"], 2);
 
-        let english_start = "שלום\\n".len();
+        let english_start = "שלום\n".len();
         let english_end = english_start + "English".len();
         session
             .execute(
