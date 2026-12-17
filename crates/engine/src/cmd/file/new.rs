@@ -510,8 +510,10 @@ mod chotam_new_book_command_tests {
         assert!(doc.settings.right_to_left_binding);
         assert_eq!(doc.page_count(), 1);
 
-        let parent = doc.parents.first().expect("new document has a parent spread");
-        let page = parent.pages.first().expect("parent spread has a page");
+        assert!(!doc.parents.is_empty());
+        let parent = &doc.parents[0];
+        assert!(!parent.pages.is_empty());
+        let page = &parent.pages[0];
         assert_eq!(page.columns.count, 2);
         assert!((page.margins.top - 2.2 * cm).abs() < 0.001);
         assert!((page.margins.bottom - 2.2 * cm).abs() < 0.001);
