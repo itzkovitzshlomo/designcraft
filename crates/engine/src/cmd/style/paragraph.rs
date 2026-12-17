@@ -1742,3 +1742,53 @@ mod chotam_hebrew_preset_tests {
         assert_eq!(session.doc().unwrap().doc, before);
     }
 }
+
+
+#[cfg(test)]
+mod chotam_hebrew_auto_detect_tests {
+    use super::*;
+
+    #[test]
+    fn auto_detect_formats_only_paragraphs_containing_hebrew() {
+        let mut session = Session::new();
+        session.execute("file.new", &json!({})).unwrap();
+        let source = "שלום\\nEnglish\\nבְּרֵאשִׁית";
+        let frame = session
+            .execute(
+                "frame.create",
+                &json!({"rect":[36,36,320,300],"content":"text","text":source}),
+            )
+            .unwrap();
+        session
+            .execute(
+                "text.select",
+                &json!({"story":frame["story"],"anchor":0,"focus":source.len()}),
+            )
+            .unwrap();
+
+        let result = session.execute("chotam.hebrewParagraph.autoDetect", &json!({})).unwrap();
+        assert_eq!(result["paragraphsFormatted"], 2);
+
+        let english_start = "שלום\\n".len();
+        let english_end = english_start + "English".len();
+        session
+            .execute(
+                "text.select",
+                &json!({"story":frame["story"],"anchor":english_start,"focus":english_end}),
+            )
+            .unwrap();
+        let english = session.execute("type.selectionAttrs", &json!({})).unwrap();
+        assert_eq!(english["para"]["direction"], "leftToRight");
+
+        let hebrew_start = english_end + 1;
+        session
+            .execute(
+                "text.select",
+                &json!({"story":frame["story"],"anchor":hebrew_start,"focus":source.len()}),
+            )
+            .unwrap();
+        let hebrew = session.execute("type.selectionAttrs", &json!({})).unwrap();
+        assert_eq!(hebrew["para"]["direction"], "rightToLeft");
+        assert_eq!(hebrew["para"]["worldReady"], true);
+    }
+}
