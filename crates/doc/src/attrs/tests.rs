@@ -344,3 +344,25 @@ fn list_labels_expand_metacharacters() {
     assert_eq!(expand_list_text("a\nb^p", "1"), "ab");
     assert_eq!(ParaProps::default().bullet_label(), "\u{2022}\t");
 }
+
+
+#[test]
+fn hebrew_numbers_use_gematria_and_special_fifteen_sixteen_forms() {
+    for (n, expected) in [
+        (0, "0"),
+        (1, "א׳"),
+        (2, "ב׳"),
+        (10, "י׳"),
+        (15, "ט״ו"),
+        (16, "ט״ז"),
+        (21, "כ״א"),
+        (100, "ק׳"),
+        (400, "ת׳"),
+        (500, "תק׳"),
+        (5787, "ה׳תשפ״ז"),
+        (9999, "ט׳תתקצ״ט"),
+        (10_000, "10000"),
+    ] {
+        assert_eq!(NumberStyle::Hebrew.format(n), expected, "{n}");
+    }
+}
