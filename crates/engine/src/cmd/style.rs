@@ -166,6 +166,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 s.edit(|d, _| {
                     for target in &targets {
                         if let Some(story) = d.text_story_mut(target.story, target.cell) {
+                            story.direction = designcraft_doc::TextDirection::RightToLeft;
                             story.format_paras(target.range.clone(), |format| format.para.merge(&attrs));
                         }
                     }
@@ -206,6 +207,12 @@ pub fn specs() -> Vec<CommandSpec> {
                                     (index, range, designcraft_doc::chotam::contains_hebrew(paragraph))
                                 })
                                 .collect();
+                            let selected_has_hebrew = ranges
+                                .iter()
+                                .any(|(index, _, has_hebrew)| *has_hebrew && (first..=last).contains(index));
+                            if selected_has_hebrew {
+                                story.direction = designcraft_doc::TextDirection::RightToLeft;
+                            }
                             for (index, range, contains_hebrew) in ranges {
                                 if contains_hebrew && (first..=last).contains(&index) {
                                     story.format_paras(range, |format| format.para.merge(&attrs));
