@@ -479,7 +479,30 @@ pub fn check_document(d: &Document, cache: &Cache, document: Option<&std::path::
         for (pi, pf) in story.paras.iter().enumerate() {
             let (para, base) = d.styles.resolve_para(pf);
             let Some(range) = ranges.get(pi) else { continue };
-            let has_rtl = story.text.get(range.clone()).is_some_and(|text| text.chars().any(designcraft_fonts::is_rtl));
+            let paragraph_text = story.text.get(range.clone()).unwrap_or("");
+            let has_hebrew = paragraph_text.chars().any(|ch| matches!(ch as u32, 0x0590..=0x05FF | 0xFB1D..=0xFB4F));
+            if has_hebrew {
+                let mut problems = Vec::new();
+                if para.direction != designcraft_doc::TextDirection::RightToLeft {
+                    problems.push("paragraph direction is not right-to-left");
+                }
+                if !para.world_ready {
+                    problems.push("World-Ready composition is disabled");
+                }
+                if para.hyphenate {
+                    problems.push("hyphenation is enabled");
+                }
+                if !problems.is_empty() {
+                    out.push(Issue {
+                        severity: "warning",
+                        kind: "hebrewComposition",
+                        message: format!("Hebrew paragraph {}: {}; CHOTAM recommends RTL, World-Ready composition, and disabled hyphenation", pi + 1, problems.join(", ")),
+                        item: story.frames.first().map(|frame| frame.0),
+                        page: None,
+                    });
+                }
+            }
+            let has_rtl = paragraph_text.chars().any(designcraft_fonts::is_rtl);
             if has_rtl {
                 if !matches!(para.arabic_justification.as_str(), "" | "DefaultJustification") {
                     unsupported_typography.insert(format!(
