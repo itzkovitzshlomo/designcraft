@@ -38,6 +38,12 @@ fn new_document(nd: &NewDocument) -> Document {
         st.para.hyph_capitalized = Some(false);
         st.para.hyph_last_word = Some(false);
         st.para.hyph_across_column = Some(false);
+        if nd.right_to_left_binding && nd.primary_text_frame {
+            st.para.direction = Some(designcraft_doc::TextDirection::RightToLeft);
+            st.para.world_ready = Some(true);
+            st.para.hyphenate = Some(false);
+            st.para.align = Some(designcraft_doc::Align::FullyJustified);
+        }
     }
     d
 }
@@ -521,6 +527,13 @@ mod chotam_new_book_command_tests {
         }
         assert!(doc.styles.paragraph.iter().any(|style| style.name == "CHOTAM/גוף הטקסט"));
         assert!(doc.styles.paragraph.iter().any(|style| style.name == "CHOTAM/רמ״א"));
+        let basic = doc.styles.paragraph.iter().find(|style| style.name == designcraft_doc::BASIC_PARAGRAPH);
+        assert!(basic.is_some());
+        if let Some(basic) = basic {
+            assert_eq!(basic.para.direction, Some(designcraft_doc::TextDirection::RightToLeft));
+            assert_eq!(basic.para.world_ready, Some(true));
+            assert_eq!(basic.para.hyphenate, Some(false));
+        }
 
         assert!(!doc.parents.is_empty());
         let parent = &doc.parents[0];
