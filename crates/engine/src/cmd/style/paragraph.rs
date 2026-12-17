@@ -1792,3 +1792,29 @@ mod chotam_hebrew_auto_detect_tests {
         assert_eq!(hebrew["para"]["worldReady"], true);
     }
 }
+
+
+#[cfg(test)]
+mod chotam_hebrew_style_installer_tests {
+    use super::*;
+
+    #[test]
+    fn installs_reusable_hebrew_book_styles_idempotently() {
+        let mut session = Session::new();
+        session.execute("file.new", &json!({})).unwrap();
+
+        let first = session.execute("chotam.hebrewStyles.install", &json!({})).unwrap();
+        assert_eq!(first["created"].as_array().map(Vec::len), Some(5));
+
+        let styles = &session.doc().unwrap().doc.styles.paragraph;
+        let body = styles.iter().find(|style| style.name == "CHOTAM/גוף הטקסט");
+        assert!(body.is_some());
+        let body = body.unwrap();
+        assert_eq!(body.para.direction, Some(designcraft_doc::TextDirection::RightToLeft));
+        assert_eq!(body.para.world_ready, Some(true));
+
+        let second = session.execute("chotam.hebrewStyles.install", &json!({})).unwrap();
+        assert_eq!(second["created"].as_array().map(Vec::len), Some(0));
+        assert_eq!(second["preserved"].as_array().map(Vec::len), Some(5));
+    }
+}
