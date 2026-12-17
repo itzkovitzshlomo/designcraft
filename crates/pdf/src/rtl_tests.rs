@@ -21,7 +21,7 @@ fn hebrew_font() {
     let accents = ['\u{300}', '\u{301}', '\u{302}', '\u{303}', '\u{304}', '\u{308}'];
     let mut map: Vec<(char, char)> = letters.iter().zip('A'..).map(|(h, l)| (*h, l)).collect();
     map.extend(points.iter().copied().zip(accents));
-    map.extend(" &abcdef".chars().map(|c| (c, c)));
+    map.extend(" &abcdef0123456789()[]{}.,:;!?-/+%".chars().map(|c| (c, c)));
     designcraft_fonts::FontDb::global().add_font(designcraft_fonts::testing::font_mapping(HEBREW, &map).expect("font"));
 }
 
@@ -77,6 +77,22 @@ fn hebrew_extracts_in_reading_order_with_points_on_their_letters() {
     let tagged = export_pdf(&d, &Cache::new(), &PdfOptions { tagged: true, ..PdfOptions::default() }).unwrap();
     assert!(actual_texts(&tagged).is_empty());
     assert_eq!(extract_text(&tagged)[0], lines.concat());
+}
+
+
+#[test]
+fn mixed_hebrew_latin_numbers_and_punctuation_extract_in_reading_order() {
+    hebrew_font();
+    let text = [
+        "דוד (abc 123) & שרה;",
+        "ישראל abc-123 (45.6) & דוד.",
+        "דוד [abc/42] - שרה",
+    ].join("\n");
+    let d = doc(&text, HEBREW, Rect::new(36.0, 36.0, 576.0, 300.0), rtl());
+    for tagged in [false, true] {
+        let bytes = export_pdf(&d, &Cache::new(), &PdfOptions { tagged, ..PdfOptions::default() }).unwrap();
+        assert_eq!(extract_text(&bytes)[0], text, "tagged: {tagged}");
+    }
 }
 
 #[test]
