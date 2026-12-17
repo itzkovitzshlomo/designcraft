@@ -3313,6 +3313,7 @@ pub(super) const TABLE: &[(&str, &str)] = &[
     ("Detect and Format Hebrew Paragraphs", "זיהוי ועיצוב פסקאות בעברית"),
     ("CHOTAM Hebrew Book 17 × 24 cm", "כתר — ספר קודש 17 × 24 ס״מ"),
     ("New CHOTAM Hebrew Book (17 × 24 cm)", "ספר קודש חדש — כתר (17 × 24 ס״מ)"),
+    ("Install CHOTAM Hebrew Book Styles", "התקנת סגנונות עימוד לספרי קודש — כתר"),
 ];
 
 pub(super) const CONTEXT: &[(&str, &str, &str)] = &[
