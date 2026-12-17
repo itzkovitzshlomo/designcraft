@@ -1686,3 +1686,59 @@ mod grep_style_tests {
         assert_eq!(st.para.grep_styles.unwrap()[0].pattern, "[a-", "the style opens with its pattern");
     }
 }
+
+
+#[cfg(test)]
+mod chotam_hebrew_preset_tests {
+    use super::*;
+
+    #[test]
+    fn applies_explicit_hebrew_direction_and_world_ready_to_selected_paragraphs() {
+        let mut session = Session::new();
+        session.execute("file.new", &json!({})).unwrap();
+        let frame = session
+            .execute(
+                "frame.create",
+                &json!({"rect":[36,36,320,240],"content":"text","text":"בראשית ברא אלהים"}),
+            )
+            .unwrap();
+        session
+            .execute(
+                "text.select",
+                &json!({"story":frame["story"],"anchor":0,"focus":18}),
+            )
+            .unwrap();
+
+        let result = session
+            .execute("chotam.hebrewParagraph.apply", &json!({"role":"body"}))
+            .unwrap();
+        assert_eq!(result["role"], "body");
+
+        let attrs = session.execute("type.selectionAttrs", &json!({})).unwrap();
+        assert_eq!(attrs["para"]["direction"], "rightToLeft");
+        assert_eq!(attrs["para"]["worldReady"], true);
+        assert_eq!(attrs["para"]["hyphenate"], false);
+        assert_eq!(attrs["para"]["align"], "fullyJustified");
+    }
+
+    #[test]
+    fn rejects_unknown_hebrew_preset_without_mutating_document() {
+        let mut session = Session::new();
+        session.execute("file.new", &json!({})).unwrap();
+        let frame = session
+            .execute(
+                "frame.create",
+                &json!({"rect":[36,36,320,240],"content":"text","text":"שלום"}),
+            )
+            .unwrap();
+        session
+            .execute(
+                "text.select",
+                &json!({"story":frame["story"],"anchor":0,"focus":4}),
+            )
+            .unwrap();
+        let before = session.doc().unwrap().doc.clone();
+        assert!(session.execute("chotam.hebrewParagraph.apply", &json!({"role":"unknown"})).is_err());
+        assert_eq!(session.doc().unwrap().doc, before);
+    }
+}
