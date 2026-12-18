@@ -13,8 +13,10 @@ attr_set! {
         left_indent: f64 = 0.0,
         right_indent: f64 = 0.0,
         first_line_indent: f64 = 0.0,
-        /// Indent wrapped lines after the first word, aligning them beneath the text that follows it.
+        /// Indent the second line after the first word; by default only that line is indented.
         indent_after_first_word: bool = false,
+        /// Extend the first-word indent to every wrapped line (otherwise only line two is indented).
+        indent_all_lines_after_first_word: bool = false,
         last_line_indent: f64 = 0.0,
         space_before: f64 = 0.0,
         space_after: f64 = 0.0,
