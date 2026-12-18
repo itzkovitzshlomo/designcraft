@@ -32,6 +32,13 @@ pub fn damage_with(old: &Document, new: &Document, cache: Option<&designcraft_co
         || old.title != new.title
         || old.text_variables != new.text_variables
         || old.footnote_options != new.footnote_options
+        // These document-level settings also change rendered pixels without changing a spread
+        // or story allocation. In particular, endnote options alter generated endnote text,
+        // conditions hide/show composed text, and stroke styles / inks change printed artwork.
+        || old.endnote_options != new.endnote_options
+        || old.conditions != new.conditions
+        || old.stroke_styles != new.stroke_styles
+        || old.inks != new.inks
         || old.xref_formats != new.xref_formats
         || old.spreads.len() != new.spreads.len()
         || old.parents.len() != new.parents.len()
@@ -655,6 +662,31 @@ mod tests {
 
     /// #3258: saving under a new name changes `doc.title` without touching spreads or stories;
     /// damage reports a full repaint so File Name variables on document and parent pages redraw.
+    #[test]
+    fn document_level_composition_and_print_settings_damage_canvas() {
+        let make = || Document::new(&NewDocument { pages: 1, ..Default::default() });
+
+        let mut d = make();
+        let old = d.clone();
+        d.conditions.push(designcraft_doc::Condition { name: "Hide".into(), color: [255, 0, 0], visible: false });
+        assert!(damage(&old, &d).is_none(), "conditional text visibility requires a full repaint");
+
+        let mut d = make();
+        let old = d.clone();
+        d.endnote_options.heading = "הערות".into();
+        assert!(damage(&old, &d).is_none(), "endnote heading/options change rendered text");
+
+        let mut d = make();
+        let old = d.clone();
+        d.stroke_styles.push(Default::default());
+        assert!(damage(&old, &d).is_none(), "custom stroke styles can change drawn paths");
+
+        let mut d = make();
+        let old = d.clone();
+        d.inks.all_to_process = true;
+        assert!(damage(&old, &d).is_none(), "ink aliases and conversions change print output");
+    }
+
     #[test]
     fn renaming_document_damages_canvas() {
         let mut d = Document::new(&NewDocument { pages: 1, title: "Untitled-1".into(), ..Default::default() });
