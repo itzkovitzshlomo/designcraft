@@ -12,6 +12,8 @@ pub enum HebrewParagraphRole {
     /// Main running text, including the primary text of a sefer.
     #[default]
     Body,
+    /// Body paragraph whose wrapped lines begin beneath the text after its first word.
+    HangingFirstWord,
     /// Chapter, siman, or section heading.
     Heading,
     /// Commentary set alongside or below a primary text.
@@ -54,6 +56,10 @@ pub fn hebrew_paragraph_attrs(role: HebrewParagraphRole) -> ParaAttrs {
         | HebrewParagraphRole::Source
         | HebrewParagraphRole::Gloss => {
             attrs.align = Some(Align::FullyJustified);
+        }
+        HebrewParagraphRole::HangingFirstWord => {
+            attrs.align = Some(Align::FullyJustified);
+            attrs.indent_after_first_word = Some(true);
         }
         HebrewParagraphRole::Heading | HebrewParagraphRole::SectionHeading => {
             attrs.align = Some(Align::Center);
@@ -106,6 +112,7 @@ pub fn hebrew_book_char_attrs() -> CharAttrs {
 pub fn install_hebrew_book_styles(styles: &mut Styles) -> (Vec<String>, Vec<String>) {
     let definitions = [
         ("CHOTAM/גוף הטקסט", HebrewParagraphRole::Body),
+        ("CHOTAM/חלון בשורה השנייה", HebrewParagraphRole::HangingFirstWord),
         ("CHOTAM/כותרת", HebrewParagraphRole::Heading),
         ("CHOTAM/מפרש", HebrewParagraphRole::Commentary),
         ("CHOTAM/מחבר", HebrewParagraphRole::Source),
@@ -191,6 +198,14 @@ mod tests {
         // Keep at least two lines of a body paragraph together at either side of a column break.
         assert_eq!(attrs.keep_first, Some(2));
         assert_eq!(attrs.keep_last, Some(2));
+    }
+
+    #[test]
+    fn hanging_first_word_role_enables_the_special_indent() {
+        let attrs = hebrew_paragraph_attrs(HebrewParagraphRole::HangingFirstWord);
+        assert_eq!(attrs.direction, Some(TextDirection::RightToLeft));
+        assert_eq!(attrs.align, Some(Align::FullyJustified));
+        assert_eq!(attrs.indent_after_first_word, Some(true));
     }
 
     #[test]
