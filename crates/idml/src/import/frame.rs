@@ -110,8 +110,7 @@ pub(super) fn text_frame_options(prefs: &[&El]) -> TextFrameOptions {
     }
     o.ignore_wrap = e.ignore_wrap;
     // Footnotes: a frame's own options apply only while Enable Overrides is on.
-    let found = Prefs(prefs);
-    let attr = |name: &str| found.prop(name).map(|v| v.trim().to_string());
+    let attr = |name: &str| prefs.iter().find_map(|pref| pref.get(name).map(|v| v.trim().to_string()));
     if attr("FootnotesEnableOverrides").as_deref() == Some("true") {
         let defaults = designcraft_doc::FrameFootnotes::default();
         let num = |name: &str, default: f64| {
