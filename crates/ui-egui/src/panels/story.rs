@@ -171,6 +171,7 @@ mod tests {
     fn story_panel_shows_column_direction_for_hebrew_text_in_an_english_interface() {
         let mut app = DesignApp::new(designcraft_engine::Session::new(), crate::Services::default());
         app.ui.language = "en".into();
+        app.session.prefs.rtl_features = Some(false);
         app.run("file.new", json!({})).unwrap();
         let story = app
             .run(
