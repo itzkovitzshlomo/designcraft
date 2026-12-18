@@ -102,12 +102,32 @@ fn paragraph_menu_rows(app: &DesignApp, p: &Value) -> Vec<Vec<ParagraphRow>> {
     let balance = p["balanceRagged"].as_bool().unwrap_or(false);
     // Story-wide Optical Margin Alignment is in the Story panel.
     let ignore = p["ignoreOpticalMargin"].as_bool().unwrap_or(false);
+    let indent_after_first_word = p["indentAfterFirstWord"].as_bool().unwrap_or(false);
+    let indent_all_following = p["indentAllLinesAfterFirstWord"].as_bool().unwrap_or(false);
     let options = vec![
         row(
             "Only Align First Line to Grid",
             Some(grid == "firstLineOnly"),
             grid != "none",
             ParagraphAction::Attrs(json!({"gridAlign": if grid == "firstLineOnly" { "allLines" } else { "firstLineOnly" }})),
+        ),
+        row(
+            "Indent the second line under the first word",
+            Some(indent_after_first_word),
+            true,
+            ParagraphAction::Attrs(json!({
+                "indentAfterFirstWord": !indent_after_first_word,
+                "indentAllLinesAfterFirstWord": false
+            })),
+        ),
+        row(
+            "Continue the same indent on all following lines",
+            Some(indent_all_following),
+            indent_after_first_word,
+            ParagraphAction::Attrs(json!({
+                "indentAfterFirstWord": true,
+                "indentAllLinesAfterFirstWord": !indent_all_following
+            })),
         ),
         row("Balance Ragged Lines", Some(balance), true, ParagraphAction::Attrs(json!({"balanceRagged": !balance}))),
         row("Ignore Optical Margin", Some(ignore), true, ParagraphAction::Attrs(json!({"ignoreOpticalMargin": !ignore}))),
@@ -795,6 +815,50 @@ mod framework_tests {
         let at = h.query_all_by_label("Balance Ragged Lines").last().expect("the panel menu lists Balance Ragged Lines").rect().center();
         click_at(&mut h, at);
         assert_eq!(journal(&h, "type.para").last(), Some(&json!({"attrs": {"balanceRagged": true}})));
+    }
+
+    #[test]
+    fn the_paragraph_panel_menu_toggles_first_word_indentation_modes() {
+        let mut app = document();
+        text_frame(&mut app, "A paragraph with enough text to wrap across more than one line.");
+        let mut h = open(app, crate::panels::properties::paragraph_panel);
+
+        click(&mut h, Role::Button, "Paragraph");
+        let line_two = h.query_all_by_label("Indent the second line under the first word").last()
+            .expect("the Paragraph menu offers second-line first-word indentation").rect().center();
+        click_at(&mut h, line_two);
+        assert_eq!(
+            journal(&h, "type.para").last(),
+            Some(&json!({"attrs": {
+                "indentAfterFirstWord": true,
+                "indentAllLinesAfterFirstWord": false
+            }}))
+        );
+
+        click(&mut h, Role::Button, "Paragraph");
+        let all_lines = h.query_all_by_label("Continue the same indent on all following lines").last()
+            .expect("the Paragraph menu offers the continuous mode").rect().center();
+        click_at(&mut h, all_lines);
+        assert_eq!(
+            journal(&h, "type.para").last(),
+            Some(&json!({"attrs": {
+                "indentAfterFirstWord": true,
+                "indentAllLinesAfterFirstWord": true
+            }}))
+        );
+
+        click(&mut h, Role::Button, "Paragraph");
+        let disable = h.query_all_by_label("Indent the second line under the first word").last().unwrap().rect().center();
+        click_at(&mut h, disable);
+        assert_eq!(
+            journal(&h, "type.para").last(),
+            Some(&json!({
+                "attrs": {
+                    "indentAfterFirstWord": false,
+                    "indentAllLinesAfterFirstWord": false
+                }
+            }))
+        );
     }
 
     #[test]
