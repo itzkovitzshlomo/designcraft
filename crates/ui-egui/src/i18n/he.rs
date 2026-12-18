@@ -3316,8 +3316,6 @@ pub(super) const TABLE: &[(&str, &str)] = &[
     ("First-Word Indentation", "הזחה לפי המילה הראשונה"),
     ("Indent the second line under the first word", "הזחת השורה השנייה מתחת למילה הראשונה"),
     ("Continue the same indent on all following lines", "המשך אותה הזחה בכל השורות הבאות"),
-    ("Indent the second line under the first word", "הזחת השורה השנייה מתחת למילה הראשונה"),
-    ("Continue the same indent on all following lines", "המשך אותה הזחה בכל השורות הבאות"),
     ("CHOTAM/גוף הטקסט", "גוף הטקסט"),
     ("CHOTAM/כותרת", "כותרת"),
     ("CHOTAM/מפרש", "מפרש"),
