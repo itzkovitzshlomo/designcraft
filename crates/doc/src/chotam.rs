@@ -107,8 +107,8 @@ pub fn hebrew_paragraph_attrs(role: HebrewParagraphRole) -> ParaAttrs {
 /// Character defaults for ordinary Torah-text documents.
 pub fn hebrew_book_char_attrs() -> CharAttrs {
     CharAttrs {
-        font_family: "Frank Ruhl CLM".into(),
-        size: 11.0,
+        font_family: Some("Frank Ruhl CLM".into()),
+        size: Some(11.0),
         ..CharAttrs::default()
     }
 }
@@ -141,10 +141,10 @@ pub fn install_hebrew_book_styles(styles: &mut Styles) -> (Vec<String>, Vec<Stri
         } else {
             let mut chars = hebrew_book_char_attrs();
             chars.size = match role {
-                HebrewParagraphRole::Heading | HebrewParagraphRole::SectionHeading => 14.0,
-                HebrewParagraphRole::Subheading => 12.0,
-                HebrewParagraphRole::Footnote => 9.0,
-                _ => 11.0,
+                HebrewParagraphRole::Heading | HebrewParagraphRole::SectionHeading => Some(14.0),
+                HebrewParagraphRole::Subheading => Some(12.0),
+                HebrewParagraphRole::Footnote => Some(9.0),
+                _ => Some(11.0),
             };
             styles.paragraph.push(ParagraphStyle {
                 name: name.to_string(),
