@@ -525,7 +525,7 @@ fn text_wrap_pref(w: &designcraft_doc::TextWrap) -> El {
 }
 
 pub(super) fn text_frame_pref(o: &TextFrameOptions, rule_color: &str) -> El {
-    crate::xml::from_craft(
+    let mut el = crate::xml::from_craft(
         craft_idml::model::TextFramePreferences {
             column_count: Some(f64::from(o.columns.max(1))),
             column_gutter: Some(o.gutter),
@@ -554,7 +554,15 @@ pub(super) fn text_frame_pref(o: &TextFrameOptions, rule_color: &str) -> El {
             column_rule_bottom_inset: Some(o.column_rule_bottom_inset),
         }
         .to_el(rule_color),
-    )
+    );
+    // Explicit false prevents an object style above the frame from enabling overrides.
+    el.set("FootnotesEnableOverrides", bool_s(o.footnotes.is_some()));
+    if let Some(n) = o.footnotes {
+        el.set("FootnotesSpanAcrossColumns", bool_s(n.span_columns));
+        el.set("FootnotesMinimumSpacing", num(n.min_spacing));
+        el.set("FootnotesSpaceBetween", num(n.space_between));
+    }
+    el
 }
 
 /// `<ClippingPathSettings>` with the outline, in the image's inner space, where its
