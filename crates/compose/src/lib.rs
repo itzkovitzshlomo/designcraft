@@ -2990,6 +2990,8 @@ fn place_paragraph_lines(shared: PlacementShared<'_, '_>, paragraph: ParagraphLi
     // The paragraph's settings with the start-side indent an Indent to Here character set for
     // the lines after it (InDesign's ^i): those lines start where the character sits.
     let mut indented: Option<designcraft_doc::ParaProps> = None;
+    // Width of the first word, measured after shaping, for its optional hanging indent.
+    let mut first_word_indent_width: Option<f64> = None;
     // Paragraph gyoudori: the (frame, column) of the block and the grid line after it.
     let mut para_block: Option<((usize, usize), f64)> = None;
     // Segments of a line already placed (beside an object with text on both sides) that the
@@ -3023,7 +3025,23 @@ fn place_paragraph_lines(shared: PlacementShared<'_, '_>, paragraph: ParagraphLi
                 no_hyph,
             });
         }
-        let pp = indented.as_ref().unwrap_or(para_props);
+        let base_pp = indented.as_ref().unwrap_or(para_props);
+        // Only the second line is indented by default. Documents can opt into extending the
+        // first-word indent to all wrapped lines.
+        let mut first_word_props = None;
+        if let Some(width) = first_word_indent_width
+            && (para_props.indent_all_lines_after_first_word || line_no == 1)
+            && indented.is_none()
+        {
+            let mut props = base_pp.clone();
+            if rtl {
+                props.right_indent += width;
+            } else {
+                props.left_indent += width;
+            }
+            first_word_props = Some(props);
+        }
+        let pp = first_word_props.as_ref().unwrap_or(base_pp);
         // The Indent to Here character sits past the drop cap, so the lines that start at it
         // aren't indented by the drop cap again.
         let beside_cap = drop_cap.filter(|_| indented.is_none());
@@ -3265,13 +3283,20 @@ fn place_paragraph_lines(shared: PlacementShared<'_, '_>, paragraph: ParagraphLi
             }
             ruby::annotate(db, styles_tab, &story.text, &mut placed, doc.settings.glyph_fallback, f.vertical);
             kenten::annotate(db, styles_tab, &mut placed, doc.settings.glyph_fallback);
-            let here_props = indent_here(&placed, pp, x0, x1, rtl).or_else(|| {
-                if line_no == 0 && pp.indent_after_first_word && !placed.iter().any(|g| g.list_label) {
-                    first_word_hanging_indent(&placed, pp, rtl)
-                } else {
-                    None
-                }
-            });
+            let here_props = indent_here(&placed, pp, x0, x1, rtl);
+            let new_first_word_indent = if here_props.is_none()
+                && line_no == 0
+                && para_props.indent_after_first_word
+                && drop_cap.is_none()
+                && !placed.iter().any(|g| g.list_label)
+            {
+                first_word_width(&placed)
+            } else {
+                None
+            };
+            if new_first_word_indent.is_some() {
+                first_word_indent_width = new_first_word_indent;
+            }
             let range_end = if last { prange.end } else { glyphs.get(g0 + b.next).map(|g| g.byte).unwrap_or(prange.end) };
             let range_start = glyphs.get(s).map(|g| g.byte).unwrap_or(prange.start).min(range_end);
             let range_start = if line_no == 0 { prange.start } else { range_start };
@@ -3347,8 +3372,16 @@ fn place_paragraph_lines(shared: PlacementShared<'_, '_>, paragraph: ParagraphLi
             line_no += 1;
             // An Indent to Here character in this line moves the start of the lines after it:
             // break them again with that indent (it holds into the next columns too).
-            let reindent = here_props.is_some();
+            let reindent = here_props.is_some() || new_first_word_indent.is_some();
             reindented = here_props.or(reindented);
+            // In the default mode, release the hanging indent immediately after laying out line
+            // two. Re-break any later lines in this pass without the indent.
+            let clear_first_word_indent = first_word_indent_width.is_some()
+                && !para_props.indent_all_lines_after_first_word
+                && line_no == 1;
+            if clear_first_word_indent {
+                first_word_indent_width = None;
+            }
             // A column / frame / page break inside the paragraph: the rest of it continues in the
             // new column/frame/page, re-broken there. (A break that ends the paragraph moves the
             // next paragraph instead.)
@@ -3362,7 +3395,9 @@ fn place_paragraph_lines(shared: PlacementShared<'_, '_>, paragraph: ParagraphLi
             }
             // An own-story anchored object anchored in this line wraps the lines after it,
             // which were broken without it: break them again.
-            if k + 1 < breaks.len() && (reindent || line_has_wrapping_exclusion(f, range_start..range_end, col, baseline)) {
+            if k + 1 < breaks.len()
+                && (reindent || clear_first_word_indent || line_has_wrapping_exclusion(f, range_start..range_end, col, baseline))
+            {
                 g0 += b.next;
                 moved = true;
                 break;
@@ -3433,45 +3468,20 @@ fn push_trailing_spaces(
     }
 }
 
-/// Return paragraph properties that make wrapped lines start after the paragraph's first word.
-/// The first line keeps its original measure; the following lines reserve the word's actual
-/// shaped advance plus its following word space at the paragraph's start side.
-fn first_word_hanging_indent(
-    placed: &[PlacedGlyph],
-    props: &designcraft_doc::ParaProps,
-    rtl: bool,
-) -> Option<designcraft_doc::ParaProps> {
-    let word_width = first_word_width(
-        placed.iter().filter(|g| !g.list_label && g.len > 0).map(|g| (g.rendered_char, g.adv)),
-    )?;
-    if !word_width.is_finite() || word_width <= 0.0 {
-        return None;
-    }
-    let mut next = props.clone();
-    if rtl {
-        next.right_indent += word_width;
-    } else {
-        next.left_indent += word_width;
-    }
-    // Compensate on the first line so only wrapped lines move.
-    next.first_line_indent -= word_width;
-    Some(next)
-}
-
-/// Measure the first complete word, including its following whitespace. If the first word itself
-/// was split by a line break, no automatic hanging indent is applied.
-fn first_word_width(glyphs: impl Iterator<Item = (char, f64)>) -> Option<f64> {
+/// Measure the first complete word, including its following whitespace, from positioned glyphs.
+/// If the first word itself was split by a line break, no automatic hanging indent is applied.
+fn first_word_width(placed: &[PlacedGlyph]) -> Option<f64> {
     let mut started = false;
     let mut width = 0.0;
-    for (ch, advance) in glyphs {
-        if ch.is_whitespace() {
+    for glyph in placed.iter().filter(|g| g.visible && !g.list_label && g.len > 0) {
+        if glyph.rendered_char.is_whitespace() {
             if started {
-                width += advance.max(0.0);
-                return (width > 0.0).then_some(width);
+                width += glyph.adv.max(0.0);
+                return (width.is_finite() && width > 0.0).then_some(width);
             }
         } else {
             started = true;
-            width += advance.max(0.0);
+            width += glyph.adv.max(0.0);
         }
     }
     None
