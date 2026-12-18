@@ -13750,9 +13750,54 @@ fn rtl_paragraph_can_indent_wrapped_lines_after_its_first_word() {
         "the second line starts beneath the text after the first word"
     );
     assert!(
-        (right_edge(lines[2]) - (first_edge - first_word_width)).abs() < 1.0,
-        "the third line keeps the same hanging indent"
+        (right_edge(lines[2]) - first_edge).abs() < 1.0,
+        "the third line returns to the normal margin"
     );
+}
+
+/// The alternative first-word indent mode carries the hanging indent onto every wrapped line.
+#[test]
+fn rtl_paragraph_can_indent_all_lines_after_its_first_word() {
+    let text = "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
+    let rect = Rect::new(0.0, 0.0, 190.0, 300.0);
+    let para = ParaAttrs {
+        direction: Some(designcraft_doc::TextDirection::RightToLeft),
+        align: Some(Align::Right),
+        indent_after_first_word: Some(true),
+        indent_all_lines_after_first_word: Some(true),
+        ..Default::default()
+    };
+    let (d, sid, _) = doc_with(text, rect, para);
+    let cs = compose_story(&d, sid, &ComposeOptions::default());
+    let lines = all_lines(&cs);
+    assert!(lines.len() >= 3, "the paragraph wraps over several lines: {}", lines.len());
+
+    let right_edge = |line: &Line| {
+        line.glyphs.iter().filter(|g| g.visible).map(|g| g.x + g.adv).fold(f64::MIN, f64::max)
+    };
+    let first_word_width = {
+        let mut started = false;
+        let mut width = 0.0;
+        let mut complete = false;
+        for glyph in lines[0].glyphs.iter().filter(|g| g.visible && g.len > 0) {
+            if glyph.rendered_char.is_whitespace() {
+                if started {
+                    width += glyph.adv.max(0.0);
+                    complete = true;
+                    break;
+                }
+            } else {
+                started = true;
+                width += glyph.adv.max(0.0);
+            }
+        }
+        assert!(complete, "the first word and its following space fit on the first line");
+        width
+    };
+    let first_edge = right_edge(lines[0]);
+    let expected = first_edge - first_word_width;
+    assert!((right_edge(lines[1]) - expected).abs() < 1.0, "second line uses first-word indent");
+    assert!((right_edge(lines[2]) - expected).abs() < 1.0, "third line keeps first-word indent");
 }
 
 /// A story threaded through several frames anchored in one host story asks for the host's
