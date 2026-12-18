@@ -13704,6 +13704,57 @@ fn an_rtl_first_line_indent_is_at_the_right_edge() {
     assert!((left_edge(lines[1]) - (rect.x0 + 10.0 * MM)).abs() < 1.0, "left to right, wrapped line indented: {}", left_edge(lines[1]));
 }
 
+/// A Hebrew paragraph can keep its first line at the margin while wrapped lines begin
+/// after the first word, using that word's measured glyph advances.
+#[test]
+fn rtl_paragraph_can_indent_wrapped_lines_after_its_first_word() {
+    let text = "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.";
+    let rect = Rect::new(0.0, 0.0, 190.0, 300.0);
+    let para = ParaAttrs {
+        direction: Some(designcraft_doc::TextDirection::RightToLeft),
+        align: Some(Align::Right),
+        indent_after_first_word: Some(true),
+        ..Default::default()
+    };
+    let (d, sid, _) = doc_with(text, rect, para);
+    let cs = compose_story(&d, sid, &ComposeOptions::default());
+    let lines = all_lines(&cs);
+    assert!(lines.len() >= 3, "the paragraph wraps over several lines: {}", lines.len());
+
+    let right_edge = |line: &Line| {
+        line.glyphs.iter().filter(|g| g.visible).map(|g| g.x + g.adv).fold(f64::MIN, f64::max)
+    };
+    let first_word_width = {
+        let mut started = false;
+        let mut width = 0.0;
+        let mut complete = false;
+        for glyph in lines[0].glyphs.iter().filter(|g| g.visible && g.len > 0) {
+            if glyph.rendered_char.is_whitespace() {
+                if started {
+                    width += glyph.adv.max(0.0);
+                    complete = true;
+                    break;
+                }
+            } else {
+                started = true;
+                width += glyph.adv.max(0.0);
+            }
+        }
+        assert!(complete, "the first word and its following space fit on the first line");
+        width
+    };
+    let first_edge = right_edge(lines[0]);
+    assert!((first_edge - rect.x1).abs() < 1.0, "first line remains flush: {first_edge}");
+    assert!(
+        (right_edge(lines[1]) - (first_edge - first_word_width)).abs() < 1.0,
+        "the second line starts beneath the text after the first word"
+    );
+    assert!(
+        (right_edge(lines[2]) - (first_edge - first_word_width)).abs() < 1.0,
+        "the third line keeps the same hanging indent"
+    );
+}
+
 /// A story threaded through several frames anchored in one host story asks for the host's
 /// composition once, not once per frame.
 #[test]
