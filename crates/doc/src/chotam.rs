@@ -62,6 +62,7 @@ pub fn hebrew_paragraph_attrs(role: HebrewParagraphRole) -> ParaAttrs {
         HebrewParagraphRole::HangingFirstWord => {
             attrs.align = Some(Align::FullyJustified);
             attrs.indent_after_first_word = Some(true);
+            attrs.indent_all_lines_after_first_word = Some(false);
         }
         HebrewParagraphRole::HangingFirstWordAll => {
             attrs.align = Some(Align::FullyJustified);
