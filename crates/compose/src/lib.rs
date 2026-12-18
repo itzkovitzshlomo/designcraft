@@ -3378,7 +3378,7 @@ fn place_paragraph_lines(shared: PlacementShared<'_, '_>, paragraph: ParagraphLi
             // two. Re-break any later lines in this pass without the indent.
             let clear_first_word_indent = first_word_indent_width.is_some()
                 && !para_props.indent_all_lines_after_first_word
-                && line_no == 1;
+                && line_no == 2;
             if clear_first_word_indent {
                 first_word_indent_width = None;
             }
