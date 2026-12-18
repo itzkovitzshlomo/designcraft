@@ -109,6 +109,20 @@ pub(super) fn text_frame_options(prefs: &[&El]) -> TextFrameOptions {
         o.first_baseline_min = v;
     }
     o.ignore_wrap = e.ignore_wrap;
+    // Footnotes: a frame's own options apply only while Enable Overrides is on.
+    let found = Prefs(prefs);
+    let attr = |name: &str| found.prop(name).map(|v| v.trim().to_string());
+    if attr("FootnotesEnableOverrides").as_deref() == Some("true") {
+        let defaults = designcraft_doc::FrameFootnotes::default();
+        let num = |name: &str, default: f64| {
+            attr(name).and_then(|v| v.parse::<f64>().ok()).filter(|v| v.is_finite()).map_or(default, |v| v.clamp(0.0, 15_552.0))
+        };
+        o.footnotes = Some(designcraft_doc::FrameFootnotes {
+            span_columns: attr("FootnotesSpanAcrossColumns").as_deref() == Some("true"),
+            min_spacing: num("FootnotesMinimumSpacing", defaults.min_spacing),
+            space_between: num("FootnotesSpaceBetween", defaults.space_between),
+        });
+    }
     if let Some(v) = e.auto_sizing_type.as_deref() {
         o.auto_size = names::auto_size_in(v.trim());
     }
