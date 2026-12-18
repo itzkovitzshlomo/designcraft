@@ -323,6 +323,41 @@ mod tests {
         assert_eq!(s.doc().unwrap().doc.page_count(), 2);
     }
 
+
+    /// CHOTAM uses DesignCraft's existing threading/autoflow engine. Hebrew paragraph
+    /// composition settings must survive as pages and frames are appended to the story.
+    #[test]
+    fn hebrew_autoflow_keeps_rtl_world_ready_paragraph_settings() {
+        use designcraft_doc::{TextDirection, StoryId};
+
+        let mut s = session();
+        let text = "דברי תורה abc 123 (סימן א) ".repeat(900);
+        let (a, sid) = text_frame(&mut s, [72.0, 72.0, 300.0, 200.0], &text);
+        {
+            let story = s.doc_mut().unwrap().doc.story_mut(StoryId(sid)).unwrap();
+            story.paras[0].para.direction = Some(TextDirection::RightToLeft);
+            story.paras[0].para.world_ready = Some(true);
+            story.paras[0].para.hyphenate = Some(false);
+        }
+
+        let result = s.execute(
+            "text.thread",
+            &json!({"from": a, "rect": [72, 300, 300, 700], "autoflow": true}),
+        ).unwrap();
+        assert_eq!(result["overset"], false);
+        assert!(result["pagesAdded"].as_u64().unwrap() > 0);
+
+        let state = s.doc().unwrap();
+        let story = state.doc.story(StoryId(sid)).unwrap();
+        assert_eq!(story.text, text);
+        assert!(story.frames.len() > 1);
+        assert_eq!(story.paras[0].para.direction, Some(TextDirection::RightToLeft));
+        assert_eq!(story.paras[0].para.world_ready, Some(true));
+        assert_eq!(story.paras[0].para.hyphenate, Some(false));
+        assert!(story.frames.iter().all(|id| state.doc.item(*id).is_some_and(|item| item.is_text_frame())));
+        state.doc.check().unwrap();
+    }
+
     #[test]
     fn autoflow_from_a_parent_frame_is_an_error() {
         let mut s = session();
