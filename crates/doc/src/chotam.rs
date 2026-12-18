@@ -188,6 +188,9 @@ mod tests {
         assert_eq!(attrs.composer, Some(Composer::Paragraph));
         assert_eq!(attrs.hyphenate, Some(false));
         assert_eq!(attrs.align, Some(Align::FullyJustified));
+        // Keep at least two lines of a body paragraph together at either side of a column break.
+        assert_eq!(attrs.keep_first, Some(2));
+        assert_eq!(attrs.keep_last, Some(2));
     }
 
     #[test]
