@@ -295,6 +295,21 @@ fn indents(lang: &str, ui: &mut Ui, d: &mut Dialog, a: &Attrs, units: designcraf
             ] {
                 text_forms::field(ui, &tr(caption), key, |ui| text_forms::measure(ui, d, a, key, &tr(caption), units, true));
             }
+            FieldGroup::new(tr("First-Word Indentation")).id_salt("first_word_indentation").show(ui, |ui, _| {
+                text_forms::check(ui, d, a, "indentAfterFirstWord", &tr("Indent the second line under the first word"), true);
+                let indent_after_first_word = a.get(d, "indentAfterFirstWord").as_bool().unwrap_or(false);
+                if !indent_after_first_word && a.get(d, "indentAllLinesAfterFirstWord").as_bool().unwrap_or(false) {
+                    a.set(d, "indentAllLinesAfterFirstWord", json!(false));
+                }
+                text_forms::check(
+                    ui,
+                    d,
+                    a,
+                    "indentAllLinesAfterFirstWord",
+                    &tr("Continue the same indent on all following lines"),
+                    indent_after_first_word,
+                );
+            });
             // The CJK Grid Settings section edits the same `p.gridAlign` field.
             text_forms::field(ui, &tr("Align to Grid:"), "gridAlign", |ui| {
                 text_forms::choice(ui, d, a, "gridAlign", &tr("Align to Grid:"), &grid, true)
@@ -1048,6 +1063,55 @@ pub(crate) mod tests {
         assert_eq!(dialog(&h).fields["p.leftIndent"], json!(10.0));
         click(&mut h, Role::Button, "OK");
         assert_eq!(para_style(&h, "Body").para.left_indent, Some(10.0));
+    }
+
+    #[test]
+    fn paragraph_style_exposes_second_line_and_continuous_first_word_indentation() {
+        let mut app = with_body_style();
+        crate::dialogs::open_style_options(&mut app, true, "Body");
+        app.ui.dialog.as_mut().unwrap().fields.insert("section".into(), json!("indents"));
+        let mut h = open(app);
+
+        let second_line = "Indent the second line under the first word";
+        let all_following = "Continue the same indent on all following lines";
+        assert!(h.query_by_role_and_label(Role::CheckBox, second_line).is_some());
+        assert!(h.query_by_role_and_label(Role::CheckBox, all_following).is_some());
+        assert!(h.query_by_role_and_label(Role::CheckBox, all_following).unwrap().disabled);
+
+        click(&mut h, Role::CheckBox, second_line);
+        assert_eq!(dialog(&h).fields["p.indentAfterFirstWord"], json!(true));
+        assert!(!h.query_by_role_and_label(Role::CheckBox, all_following).unwrap().disabled);
+
+        click(&mut h, Role::CheckBox, all_following);
+        assert_eq!(dialog(&h).fields["p.indentAllLinesAfterFirstWord"], json!(true));
+
+        click(&mut h, Role::Button, "OK");
+        let para = &para_style(&h, "Body").para;
+        assert_eq!(para.indent_after_first_word, Some(true));
+        assert_eq!(para.indent_all_lines_after_first_word, Some(true));
+    }
+
+    #[test]
+    fn disabling_first_word_indentation_also_clears_the_continuous_mode() {
+        let mut app = with_body_style();
+        app.run("style.paragraph.edit", json!({
+            "name": "Body",
+            "para": {
+                "indentAfterFirstWord": true,
+                "indentAllLinesAfterFirstWord": true
+            }
+        })).unwrap();
+        crate::dialogs::open_style_options(&mut app, true, "Body");
+        app.ui.dialog.as_mut().unwrap().fields.insert("section".into(), json!("indents"));
+        let mut h = open(app);
+
+        click(&mut h, Role::CheckBox, "Indent the second line under the first word");
+        assert_eq!(dialog(&h).fields["p.indentAfterFirstWord"], json!(false));
+        assert_eq!(dialog(&h).fields["p.indentAllLinesAfterFirstWord"], json!(false));
+        click(&mut h, Role::Button, "OK");
+        let para = &para_style(&h, "Body").para;
+        assert_eq!(para.indent_after_first_word, Some(false));
+        assert_eq!(para.indent_all_lines_after_first_word, Some(false));
     }
 
     #[test]
