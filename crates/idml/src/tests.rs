@@ -1602,6 +1602,9 @@ fn round_trips_footnotes_and_options() {
     d.footnote_options.prefix = "[".into();
     d.footnote_options.rule.width = 100.0;
     d.footnote_options.space_before = 4.0;
+    let frame = d.story(sid).unwrap().frames[0];
+    let frame_footnotes = designcraft_doc::FrameFootnotes { span_columns: true, min_spacing: 12_000.0, space_between: 8.0 };
+    d.item_mut(frame).unwrap().text_frame_mut().unwrap().options.footnotes = Some(frame_footnotes);
     d.check().unwrap();
     let bytes = export_idml(&d);
     let back = import_idml(&bytes).unwrap();
@@ -1612,6 +1615,7 @@ fn round_trips_footnotes_and_options() {
     assert_eq!(s.notes[0].text.text, "First note.");
     assert_eq!(s.notes[1].text.text, "Second\nnote.");
     assert_eq!(back.footnote_options, d.footnote_options);
+    assert_eq!(back.item(s.frames[0]).unwrap().text_frame().unwrap().options.footnotes, Some(frame_footnotes));
 }
 
 /// IDML has no endnote structure written yet, so each endnote reference keeps its number as
