@@ -333,12 +333,13 @@ mod tests {
         let mut s = session();
         let text = "דברי תורה abc 123 (סימן א) ".repeat(900);
         let (a, sid) = text_frame(&mut s, [72.0, 72.0, 300.0, 200.0], &text);
-        {
-            let story = s.doc_mut().unwrap().doc.story_mut(StoryId(sid)).unwrap();
+        s.edit(|d, _| {
+            let story = d.story_mut(StoryId(sid)).unwrap();
             story.paras[0].para.direction = Some(TextDirection::RightToLeft);
             story.paras[0].para.world_ready = Some(true);
             story.paras[0].para.hyphenate = Some(false);
-        }
+            Ok(json!({}))
+        }).unwrap();
 
         let result = s.execute(
             "text.thread",
