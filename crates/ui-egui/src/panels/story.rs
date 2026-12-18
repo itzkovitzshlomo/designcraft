@@ -63,7 +63,7 @@ fn show_framework(app: &mut DesignApp, ui: &mut egui::Ui, options: Option<Value>
 }
 // STORY_OPTICAL_MARGIN_APPLICATION_END
 
-fn show_direction(app: &mut DesignApp, ui: &mut egui::Ui, options: Option<Value>) {
+fn show_direction(app: &mut DesignApp, ui: &mut egui::Ui, options: Option<Value>, contains_rtl_text: bool) {
     use crate::framework_transform::Artwork;
     use craft_ui_widgets::buttons::ToggleButton;
     use craft_ui_widgets::contract::{Bind, Props as _, Show as _, ShowContainer as _};
@@ -79,8 +79,9 @@ fn show_direction(app: &mut DesignApp, ui: &mut egui::Ui, options: Option<Value>
     let dir = options["direction"].as_str();
     let is_ltr = dir == Some("leftToRight");
     let is_rtl = dir == Some("rightToLeft");
-    // Under Show Right-to-Left Features, or for a story that is already right to left.
-    if crate::show_rtl_control(app, is_rtl) {
+    // Show the controls when RTL text is selected, even if the story's column direction is
+    // still LTR and the interface preference hides other RTL-only controls.
+    if crate::show_rtl_control(app, is_rtl || contains_rtl_text) {
         Row::new().id_salt("story_direction").wrap(true).show(ui, |ui, _| {
             Text::new(tr("Story Direction")).show(ui);
             for (icon, tip, active, val) in
@@ -120,9 +121,11 @@ fn show_direction(app: &mut DesignApp, ui: &mut egui::Ui, options: Option<Value>
 /// selected text frames, and the type size its hang amounts are set for. Without text or a text
 /// frame selected, the controls are disabled.
 pub fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
-    let options = super::text_attrs(app).map(|a| a["storyOptions"].clone());
+    let attrs = super::text_attrs(app);
+    let options = attrs.as_ref().map(|a| a["storyOptions"].clone());
+    let contains_rtl_text = attrs.as_ref().and_then(|a| a["rightToLeftText"].as_bool()).unwrap_or(false);
     show_framework(app, ui, options.clone());
-    show_direction(app, ui, options);
+    show_direction(app, ui, options, contains_rtl_text);
     // Room under the row, so the panel does not end at the window's edge.
     ui.add_space(8.0);
 }
@@ -162,6 +165,54 @@ mod tests {
 
     fn size_field_text(h: &Harness<'static, DesignApp>) -> Option<String> {
         h.get_all_by_role(egui::accesskit::Role::TextInput).next().unwrap().value()
+    }
+
+    #[test]
+    fn story_panel_shows_column_direction_for_hebrew_text_in_an_english_interface() {
+        let mut app = DesignApp::new(designcraft_engine::Session::new(), crate::Services::default());
+        app.ui.language = "en".into();
+        app.run("file.new", json!({})).unwrap();
+        let story = app
+            .run(
+                "frame.create",
+                json!({"rect": [72, 72, 300, 200], "content": "text", "text": "שלום עולם", "caret": true}),
+            )
+            .unwrap()["story"]
+            .as_u64()
+            .unwrap();
+        app.run("edit.selectAll", json!({})).unwrap();
+
+        let mut h = harness(app);
+        assert!(
+            h.query_all_by_label("Right to Left").last().is_some(),
+            "Hebrew selection makes Story Column Direction available even when the story is still LTR"
+        );
+        h.get_by_label("Right to Left").click();
+        h.run_steps(3);
+
+        let story_direction = h
+            .state()
+            .session
+            .active()
+            .unwrap()
+            .doc
+            .story(designcraft_doc::StoryId(story))
+            .unwrap()
+            .direction;
+        assert_eq!(story_direction, designcraft_doc::TextDirection::RightToLeft);
+        h.state_mut().run("edit.undo", json!({})).unwrap();
+        h.run_steps(2);
+        assert_eq!(
+            h.state()
+                .session
+                .active()
+                .unwrap()
+                .doc
+                .story(designcraft_doc::StoryId(story))
+                .unwrap()
+                .direction,
+            designcraft_doc::TextDirection::LeftToRight
+        );
     }
 
     #[test]
