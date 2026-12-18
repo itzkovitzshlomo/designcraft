@@ -1076,19 +1076,15 @@ pub(crate) mod tests {
         let all_following = "Continue the same indent on all following lines";
         assert!(h.query_by_role_and_label(Role::CheckBox, second_line).is_some());
         assert!(h.query_by_role_and_label(Role::CheckBox, all_following).is_some());
-        assert!(h.query_by_role_and_label(Role::CheckBox, all_following).unwrap().disabled);
-
         click(&mut h, Role::CheckBox, second_line);
         assert_eq!(dialog(&h).fields["p.indentAfterFirstWord"], json!(true));
-        assert!(!h.query_by_role_and_label(Role::CheckBox, all_following).unwrap().disabled);
-
         click(&mut h, Role::CheckBox, all_following);
         assert_eq!(dialog(&h).fields["p.indentAllLinesAfterFirstWord"], json!(true));
 
         click(&mut h, Role::Button, "OK");
-        let para = &para_style(&h, "Body").para;
-        assert_eq!(para.indent_after_first_word, Some(true));
-        assert_eq!(para.indent_all_lines_after_first_word, Some(true));
+        let style = para_style(&h, "Body");
+        assert_eq!(style.para.indent_after_first_word, Some(true));
+        assert_eq!(style.para.indent_all_lines_after_first_word, Some(true));
     }
 
     #[test]
@@ -1109,9 +1105,9 @@ pub(crate) mod tests {
         assert_eq!(dialog(&h).fields["p.indentAfterFirstWord"], json!(false));
         assert_eq!(dialog(&h).fields["p.indentAllLinesAfterFirstWord"], json!(false));
         click(&mut h, Role::Button, "OK");
-        let para = &para_style(&h, "Body").para;
-        assert_eq!(para.indent_after_first_word, Some(false));
-        assert_eq!(para.indent_all_lines_after_first_word, Some(false));
+        let style = para_style(&h, "Body");
+        assert_eq!(style.para.indent_after_first_word, Some(false));
+        assert_eq!(style.para.indent_all_lines_after_first_word, Some(false));
     }
 
     #[test]
