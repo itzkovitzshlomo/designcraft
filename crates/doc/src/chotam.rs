@@ -12,8 +12,10 @@ pub enum HebrewParagraphRole {
     /// Main running text, including the primary text of a sefer.
     #[default]
     Body,
-    /// Body paragraph whose wrapped lines begin beneath the text after its first word.
+    /// Body paragraph whose second line begins beneath the text after its first word.
     HangingFirstWord,
+    /// Body paragraph whose second and later lines begin beneath the text after its first word.
+    HangingFirstWordAll,
     /// Chapter, siman, or section heading.
     Heading,
     /// Commentary set alongside or below a primary text.
@@ -60,6 +62,11 @@ pub fn hebrew_paragraph_attrs(role: HebrewParagraphRole) -> ParaAttrs {
         HebrewParagraphRole::HangingFirstWord => {
             attrs.align = Some(Align::FullyJustified);
             attrs.indent_after_first_word = Some(true);
+        }
+        HebrewParagraphRole::HangingFirstWordAll => {
+            attrs.align = Some(Align::FullyJustified);
+            attrs.indent_after_first_word = Some(true);
+            attrs.indent_all_lines_after_first_word = Some(true);
         }
         HebrewParagraphRole::Heading | HebrewParagraphRole::SectionHeading => {
             attrs.align = Some(Align::Center);
@@ -113,6 +120,7 @@ pub fn install_hebrew_book_styles(styles: &mut Styles) -> (Vec<String>, Vec<Stri
     let definitions = [
         ("CHOTAM/גוף הטקסט", HebrewParagraphRole::Body),
         ("CHOTAM/חלון בשורה השנייה", HebrewParagraphRole::HangingFirstWord),
+        ("CHOTAM/חלון מתמשך", HebrewParagraphRole::HangingFirstWordAll),
         ("CHOTAM/כותרת", HebrewParagraphRole::Heading),
         ("CHOTAM/מפרש", HebrewParagraphRole::Commentary),
         ("CHOTAM/מחבר", HebrewParagraphRole::Source),
@@ -201,11 +209,19 @@ mod tests {
     }
 
     #[test]
-    fn hanging_first_word_role_enables_the_special_indent() {
+    fn hanging_first_word_role_enables_only_the_second_line() {
         let attrs = hebrew_paragraph_attrs(HebrewParagraphRole::HangingFirstWord);
         assert_eq!(attrs.direction, Some(TextDirection::RightToLeft));
         assert_eq!(attrs.align, Some(Align::FullyJustified));
         assert_eq!(attrs.indent_after_first_word, Some(true));
+        assert_eq!(attrs.indent_all_lines_after_first_word, Some(false));
+    }
+
+    #[test]
+    fn hanging_first_word_all_role_enables_all_following_lines() {
+        let attrs = hebrew_paragraph_attrs(HebrewParagraphRole::HangingFirstWordAll);
+        assert_eq!(attrs.indent_after_first_word, Some(true));
+        assert_eq!(attrs.indent_all_lines_after_first_word, Some(true));
     }
 
     #[test]
