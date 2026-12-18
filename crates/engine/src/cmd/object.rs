@@ -9867,3 +9867,58 @@ mod unlock_on_parent_spread_tests {
         assert!(!locked(&s, on_parent));
     }
 }
+
+
+#[cfg(test)]
+mod frame_footnote_options_tests {
+    use super::*;
+
+    #[test]
+    fn text_frame_options_set_and_clear_frame_footnote_overrides() {
+        let mut session = Session::new();
+        session.execute("file.new", &json!({})).unwrap();
+        let created = session.execute("frame.create", &json!({
+            "rect": [36, 36, 300, 300],
+            "content": "text",
+            "text": "Torah text"
+        })).unwrap();
+        let id = ItemId(created["id"].as_u64().unwrap());
+        let own = |s: &Session| {
+            s.doc().unwrap().doc.item(id).and_then(Item::text_frame).and_then(|f| f.options.footnotes)
+        };
+        let document = session.doc().unwrap().doc.footnote_options.clone();
+        assert_eq!(own(&session), None);
+
+        session.execute("object.textFrameOptions", &json!({
+            "ids": [id.0],
+            "footnotes": {"spanColumns": true}
+        })).unwrap();
+        assert_eq!(own(&session), Some(designcraft_doc::FrameFootnotes {
+            span_columns: true,
+            min_spacing: document.space_before,
+            space_between: document.space_between,
+        }));
+
+        session.execute("object.textFrameOptions", &json!({
+            "ids": [id.0],
+            "footnotes": {"minSpacing": 18, "spaceBetween": 4}
+        })).unwrap();
+        assert_eq!(own(&session), Some(designcraft_doc::FrameFootnotes {
+            span_columns: true,
+            min_spacing: 18.0,
+            space_between: 4.0,
+        }));
+
+        assert!(session.execute("object.textFrameOptions", &json!({
+            "ids": [id.0],
+            "footnotes": {"minSpacing": -1}
+        })).is_err());
+        assert_eq!(own(&session).unwrap().min_spacing, 18.0);
+
+        session.execute("object.textFrameOptions", &json!({
+            "ids": [id.0],
+            "footnotes": null
+        })).unwrap();
+        assert_eq!(own(&session), None);
+    }
+}
