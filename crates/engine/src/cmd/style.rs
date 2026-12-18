@@ -178,13 +178,14 @@ pub fn specs() -> Vec<CommandSpec> {
             "Apply CHOTAM Hebrew Paragraph Preset…",
             ["Type"],
             None,
-            "{role?: body|hangingFirstWord|heading|commentary|source|gloss|sectionHeading|subheading|quote|opening|footnote} — applies the selected Hebrew paragraph role with explicit RTL and World-Ready settings",
+            "{role?: body|hangingFirstWord|hangingFirstWordAll|heading|commentary|source|gloss|sectionHeading|subheading|quote|opening|footnote} — applies the selected Hebrew paragraph role with explicit RTL and World-Ready settings",
             has_text_or_frames,
             |s, p| {
                 let role_name = str_param(p, "role").unwrap_or("body").to_string();
                 let role = match role_name.as_str() {
                     "body" => designcraft_doc::chotam::HebrewParagraphRole::Body,
                     "hangingFirstWord" => designcraft_doc::chotam::HebrewParagraphRole::HangingFirstWord,
+                    "hangingFirstWordAll" => designcraft_doc::chotam::HebrewParagraphRole::HangingFirstWordAll,
                     "heading" => designcraft_doc::chotam::HebrewParagraphRole::Heading,
                     "commentary" => designcraft_doc::chotam::HebrewParagraphRole::Commentary,
                     "source" => designcraft_doc::chotam::HebrewParagraphRole::Source,
@@ -194,7 +195,7 @@ pub fn specs() -> Vec<CommandSpec> {
                     "quote" => designcraft_doc::chotam::HebrewParagraphRole::Quote,
                     "opening" => designcraft_doc::chotam::HebrewParagraphRole::Opening,
                     "footnote" => designcraft_doc::chotam::HebrewParagraphRole::Footnote,
-                    _ => return Err(bad("chotam.hebrewParagraph.apply", "role must be body, hangingFirstWord, heading, commentary, source, gloss, sectionHeading, subheading, quote, opening, or footnote")),
+                    _ => return Err(bad("chotam.hebrewParagraph.apply", "role must be body, hangingFirstWord, hangingFirstWordAll, heading, commentary, source, gloss, sectionHeading, subheading, quote, opening, or footnote")),
                 };
                 let attrs = designcraft_doc::chotam::hebrew_paragraph_attrs(role);
                 let targets = crate::cmd::text::format_targets_pub(s);
