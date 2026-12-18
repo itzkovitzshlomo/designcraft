@@ -678,7 +678,7 @@ mod tests {
 
         let mut d = make();
         let old = d.clone();
-        d.stroke_styles.push(Default::default());
+        d.stroke_styles.push(designcraft_doc::StrokeStyleDef { name: "CHOTAM test".into(), kind: designcraft_doc::StrokeType::Solid });
         assert!(damage(&old, &d).is_none(), "custom stroke styles can change drawn paths");
 
         let mut d = make();
