@@ -157,6 +157,9 @@ pub fn hebrew_footnote_options() -> crate::notes::FootnoteOptions {
     // Torah books conventionally use Hebrew-letter note references rather than Arabic digits.
     options.style = crate::attrs::NumberStyle::Hebrew;
     options.para_style = "CHOTAM/הערת שוליים".into();
+    // In a two-column sefer, compose a separate note area at the bottom of each
+    // text column. Do not merge both columns' notes into one full-width block.
+    options.span_columns = false;
     options.space_before = 5.0 * 72.0 / 25.4; // 5 mm
     options.space_between = 1.5 * 72.0 / 25.4; // 1.5 mm
     options.rule.weight = 0.5;
@@ -210,6 +213,8 @@ mod tests {
         let options = hebrew_footnote_options();
         assert_eq!(options.style, crate::attrs::NumberStyle::Hebrew);
         assert_eq!(options.para_style, "CHOTAM/הערת שוליים");
+        // Two-column Torah pages keep each column's footnotes below that same column.
+        assert!(!options.span_columns);
         assert!((options.space_before - 5.0 * 72.0 / 25.4).abs() < 1e-9);
         assert!((options.space_between - 1.5 * 72.0 / 25.4).abs() < 1e-9);
         assert_eq!(options.rule.weight, 0.5);
