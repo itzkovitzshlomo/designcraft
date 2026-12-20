@@ -339,9 +339,9 @@ const NOT_SEARCHED: &[&str] = &[
 pub(super) fn quick_commands() -> impl Iterator<Item = (&'static str, &'static str, Option<&'static str>)> {
     designcraft_engine::command_specs()
         .iter()
-        .filter(|c| !c.menu.is_empty() || c.shortcut.is_some())
+        .filter(|c| (!c.menu.is_empty() || c.shortcut.is_some()) && crate::menus::chotam_command_visible(c.id, &Value::Null))
         .map(|c| (c.id, c.label, c.shortcut))
-        .chain(UI_COMMANDS.iter().filter(|c| !NOT_SEARCHED.contains(&c.0)).map(|c| (c.0, c.1, c.2)))
+        .chain(UI_COMMANDS.iter().filter(|c| !NOT_SEARCHED.contains(&c.0) && crate::menus::chotam_command_visible(c.0, &Value::Null)).map(|c| (c.0, c.1, c.2)))
 }
 
 /// Whether any of `texts` contains the lowercased query (an empty query matches everything).
