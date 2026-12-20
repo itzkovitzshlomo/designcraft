@@ -210,17 +210,18 @@ mod framework {
         };
         let mut slots: Vec<ToolSlot<u8>> = Vec::new();
         for (gi, group) in TOOL_GROUPS.iter().enumerate() {
-            let Some(first) = group.first() else {
-                if let Some(last) = slots.last_mut() {
+            let visible: Vec<&ToolInfo> = group.iter().filter(|info| crate::menus::chotam_tool_visible(info.id)).collect();
+            let Some(first) = visible.first() else {
+                if !group.is_empty() && let Some(last) = slots.last_mut() {
                     last.group_end = true;
                 }
                 continue;
             };
             let id = |k: usize| (gi * 16 + k) as u32;
             if columns == 2 && SPLIT_IN_TWO_COLUMNS.contains(&first.id) {
-                slots.extend(group.iter().enumerate().map(|(k, info)| ToolSlot::new(id(k), vec![tool(info)])));
+                slots.extend(visible.iter().enumerate().map(|(k, info)| ToolSlot::new(id(k), vec![tool(info)])));
             } else {
-                slots.push(ToolSlot::new(id(0), group.iter().map(tool).collect()));
+                slots.push(ToolSlot::new(id(0), visible.iter().map(|info| tool(info)).collect()));
             }
         }
         slots
