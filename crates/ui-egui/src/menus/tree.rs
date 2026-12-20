@@ -162,14 +162,24 @@ pub(crate) fn chotam_command_visible(id: &str, params: &Value) -> bool {
     if matches!(id, "style.paragraph.apply" | "style.character.apply" | "style.object.apply") {
         return true;
     }
-    fn contains(items: &[Item], id: &str) -> bool {
-        items.iter().any(|item| match item {
-            Item::Cmd { id: item_id, .. } => item_id == id,
-            Item::Sub(_, children) => contains(children, id),
-            Item::Sep => false,
-        })
-    }
-    menu_tree().iter().any(|(_, items)| contains(items, id))
+    static MENU_COMMANDS: std::sync::OnceLock<std::collections::HashSet<String>> = std::sync::OnceLock::new();
+    let visible = MENU_COMMANDS.get_or_init(|| {
+        fn collect(items: &[Item], out: &mut std::collections::HashSet<String>) {
+            for item in items {
+                match item {
+                    Item::Cmd { id, .. } => { out.insert(id.clone()); }
+                    Item::Sub(_, children) => collect(children, out),
+                    Item::Sep => {}
+                }
+            }
+        }
+        let mut out = std::collections::HashSet::new();
+        for (_, items) in menu_tree() {
+            collect(&items, &mut out);
+        }
+        out
+    });
+    visible.contains(id)
 }
 pub(crate) fn chotam_panel_visible(panel: &str) -> bool {
     matches!(
