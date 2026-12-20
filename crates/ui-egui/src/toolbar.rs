@@ -182,7 +182,13 @@ mod framework {
     /// Every tool in the panel's order: a tool's place here is its id on the rail.
     fn tools() -> &'static [&'static ToolInfo] {
         static ALL: OnceLock<Vec<&'static ToolInfo>> = OnceLock::new();
-        ALL.get_or_init(|| TOOL_GROUPS.iter().flat_map(|group| group.iter()).collect())
+        ALL.get_or_init(|| {
+            TOOL_GROUPS
+                .iter()
+                .flat_map(|group| group.iter())
+                .filter(|tool| crate::menus::chotam_tool_visible(tool.id))
+                .collect()
+        })
     }
 
     /// Each tool's artwork, as the native panel draws it, by the tool's place in [`tools`].
