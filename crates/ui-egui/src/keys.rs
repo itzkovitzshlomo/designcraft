@@ -274,7 +274,9 @@ fn build_catalog() -> (Vec<CommandDef>, HashSet<&'static str>) {
         out.push(b);
     };
     for (id, label, _, _) in menus::UI_COMMANDS {
-        add(CommandRef::new(*id), label, menus::default_shortcut(id).as_slice(), None, CommandKind::Command);
+        if menus::chotam_command_visible(id, &serde_json::Value::Null) {
+            add(CommandRef::new(*id), label, menus::default_shortcut(id).as_slice(), None, CommandKind::Command);
+        }
     }
     // A UI command's default key runs it, never the engine command it stands in for (⌘S is the
     // Save dialog when needed, not a bare `file.save`): the engine command does not get that key.
@@ -286,6 +288,9 @@ fn build_catalog() -> (Vec<CommandDef>, HashSet<&'static str>) {
         .collect();
     let mut internal = HashSet::new();
     for c in designcraft_engine::command_specs() {
+        if !menus::chotam_command_visible(c.id, &serde_json::Value::Null) {
+            continue;
+        }
         let shortcut = c.shortcut.filter(|d| Binding::parse(d).is_ok_and(|b| !ui_keys.contains(&b.trigger)));
         if c.menu.is_empty() && shortcut.is_none() && !paths.contains_key(c.id) {
             internal.insert(c.id);
@@ -295,7 +300,7 @@ fn build_catalog() -> (Vec<CommandDef>, HashSet<&'static str>) {
     }
     let mut seen = Vec::new();
     for (id, label, _) in crate::dock::DOCK_TABS.iter().chain(crate::dock::ICON_PANELS) {
-        if seen.contains(id) {
+        if !menus::chotam_panel_visible(id) || seen.contains(id) {
             continue;
         }
         seen.push(id);
@@ -306,7 +311,7 @@ fn build_catalog() -> (Vec<CommandDef>, HashSet<&'static str>) {
     }
     for group in designcraft_tools::TOOL_GROUPS {
         let Some(first) = group.first() else { continue };
-        for t in group.iter() {
+        for t in group.iter().filter(|t| menus::chotam_tool_visible(t.id)) {
             let kind = CommandKind::Tool { group: Some(first.id.to_string()) };
             add(tool(t.id), t.label, t.shortcut.as_slice(), None, kind);
         }
