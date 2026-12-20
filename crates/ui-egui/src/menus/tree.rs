@@ -98,17 +98,19 @@ fn chotam_item_visible(menu: &str, id: &str, params: &Value) -> bool {
         id,
         "app.exportEpub" | "app.exportFixedEpub" | "app.exportHtml" | "app.exportPptx"
             | "app.exportXml" | "app.exportInteractivePdf" | "app.printBooklet"
-            | "app.exportBatch" | "app.qrCode" | "app.contactSheetDialog"
+            | "app.exportBatch" | "app.exportPng" | "app.exportImages"
+            | "app.openPackageFolder" | "app.packageDialog" | "app.saveCopyDialog"
+            | "app.qrCode" | "app.contactSheetDialog" | "snippet.export" | "layout.adjust"
             | "app.placeAndLink" | "app.alternateLayoutOptions" | "layout.createAlternate"
             | "object.caption" | "object.clippingPath" | "object.clippingPathOptions"
             | "flex.add" | "flex.convert" | "flex.remove" | "object.pathfinder"
             | "object.dropShadow" | "object.innerShadow" | "object.outerGlow"
             | "object.innerGlow" | "object.bevel" | "object.satin"
-            | "object.feather" | "object.directionalFeather"
+            | "object.feather" | "object.directionalFeather" | "effects.dialog"
             | "type.tateChuYoko" | "app.rubyDialog" | "type.kenten" | "type.warichu"
             | "math.insert" | "changes.track" | "changes.acceptAll" | "changes.rejectAll"
-            | "note.new" | "note.convertFromText" | "note.previous" | "note.next"
-            | "app.flattener" | "view.flattenerPreview" | "view.togglePresentation"
+            | "note.new" | "note.convertFromText" | "note.previous" | "note.next" | "endnote.insert"
+            | "type.pathOptions" | "app.flattener" | "view.flattenerPreview" | "view.togglePresentation"
     ) {
         return false;
     }
