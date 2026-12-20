@@ -735,6 +735,9 @@ pub fn numbering_format_out(n: NumberStyle) -> &'static str {
         NumberStyle::UpperLetters => "A, B, C, D...",
         NumberStyle::LowerLetters => "a, b, c, d...",
         NumberStyle::Kanji => "一, 二, 三, 四...",
+        // IDML list NumberingFormat has no Hebrew-gematria sequence. Keep list
+        // numbering interoperable as decimal; section/footnote styles retain Hebrew.
+        NumberStyle::Hebrew => "1, 2, 3, 4...",
     }
 }
 /// Label text in IDML metacharacters (a tab is `^t`).
