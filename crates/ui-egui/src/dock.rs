@@ -57,7 +57,11 @@ pub const FLOATING_PANELS: &[(&str, &str, &str)] = &[("tabs", "Tabs", "tab-left"
 
 /// Every panel: the default dock's, the iconic column's and the float-only ones.
 pub fn all_panels() -> impl Iterator<Item = &'static (&'static str, &'static str, &'static str)> {
-    DOCK_TABS.iter().chain(ICON_PANELS).chain(FLOATING_PANELS)
+    DOCK_TABS
+        .iter()
+        .chain(ICON_PANELS)
+        .chain(FLOATING_PANELS)
+        .filter(|(id, _, _)| crate::menus::chotam_panel_visible(id))
 }
 
 /// The English name of panel `id`.
