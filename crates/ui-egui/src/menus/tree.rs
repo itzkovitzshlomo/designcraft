@@ -179,7 +179,7 @@ pub(crate) fn chotam_panel_visible(panel: &str) -> bool {
             | "paragraphStyles" | "preflight" | "properties" | "scripts"
             | "separations" | "specialCharacters" | "story" | "stroke"
             | "swatches" | "table" | "tags" | "textWrap" | "typography"
-            | "objectStyles"
+            | "objectStyles" | "tabs" | "dataMerge" | "storyEditor"
     )
 }
 
