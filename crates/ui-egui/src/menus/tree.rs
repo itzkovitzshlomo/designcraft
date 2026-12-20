@@ -156,9 +156,21 @@ fn retain_chotam_items(items: &mut Vec<Item>, menu: &str) {
 
 /// Shared product-surface filter used by menus, Quick Apply and keyboard shortcuts.
 pub(crate) fn chotam_command_visible(id: &str, params: &Value) -> bool {
-    chotam_item_visible("", id, params)
+    if !chotam_item_visible("", id, params) {
+        return false;
+    }
+    if matches!(id, "style.paragraph.apply" | "style.character.apply" | "style.object.apply") {
+        return true;
+    }
+    fn contains(items: &[Item], id: &str) -> bool {
+        items.iter().any(|item| match item {
+            Item::Cmd { id: item_id, .. } => item_id == id,
+            Item::Sub(_, children) => contains(children, id),
+            Item::Sep => false,
+        })
+    }
+    menu_tree().iter().any(|(_, items)| contains(items, id))
 }
-
 pub(crate) fn chotam_panel_visible(panel: &str) -> bool {
     matches!(
         panel,
@@ -175,12 +187,13 @@ pub(crate) fn chotam_tool_visible(tool: &str) -> bool {
     matches!(
         tool,
         "selection" | "directSelection" | "page" | "gap" | "contentCollector"
-            | "contentPlacer" | "type" | "line" | "pen" | "addAnchorPoint"
-            | "deleteAnchorPoint" | "convertDirectionPoint" | "pencil"
-            | "rectangleFrame" | "ellipseFrame" | "polygonFrame"
+            | "contentPlacer" | "type" | "typeOnPath" | "verticalType" | "verticalTypeOnPath"
+            | "line" | "pen" | "addAnchor" | "deleteAnchor" | "convertDirection"
+            | "pencil" | "rectangleFrame" | "ellipseFrame" | "polygonFrame"
             | "rectangle" | "ellipse" | "polygon" | "scissors"
-            | "freeTransform" | "rotate" | "scale" | "shear" | "gradient"
-            | "gradientFeather" | "note" | "eyedropper" | "hand" | "zoom"
+            | "freeTransform" | "rotate" | "scale" | "shear" | "gradientSwatch"
+            | "gradientFeather" | "note" | "colorTheme" | "eyedropper" | "measure"
+            | "hand" | "zoom"
     )
 }
 
