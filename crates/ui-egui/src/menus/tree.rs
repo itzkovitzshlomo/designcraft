@@ -85,15 +85,7 @@ pub(super) fn parse_entries(entries: &[&str]) -> Vec<Item> {
 fn chotam_item_visible(menu: &str, id: &str, params: &Value) -> bool {
     if id == "window.panel" {
         let panel = params.get("panel").and_then(Value::as_str).unwrap_or("");
-        return matches!(
-            panel,
-            "align" | "book" | "character" | "characterStyles" | "color" | "glyphs"
-                | "layers" | "library" | "links" | "pages" | "paragraph"
-                | "paragraphStyles" | "preflight" | "properties" | "scripts"
-                | "separations" | "specialCharacters" | "story" | "stroke"
-                | "swatches" | "table" | "tags" | "textWrap" | "typography"
-                | "objectStyles"
-        );
+        return chotam_panel_visible(panel);
     }
     if id == "window.workspace" {
         let name = params.get("name").and_then(Value::as_str).unwrap_or("");
@@ -160,6 +152,36 @@ fn retain_chotam_items(items: &mut Vec<Item>, menu: &str) {
         compact.pop();
     }
     *items = compact;
+}
+
+/// Shared product-surface filter used by menus, Quick Apply and keyboard shortcuts.
+pub(crate) fn chotam_command_visible(id: &str, params: &Value) -> bool {
+    chotam_item_visible("", id, params)
+}
+
+pub(crate) fn chotam_panel_visible(panel: &str) -> bool {
+    matches!(
+        panel,
+        "align" | "book" | "character" | "characterStyles" | "color" | "glyphs"
+            | "layers" | "library" | "links" | "pages" | "paragraph"
+            | "paragraphStyles" | "preflight" | "properties" | "scripts"
+            | "separations" | "specialCharacters" | "story" | "stroke"
+            | "swatches" | "table" | "tags" | "textWrap" | "typography"
+            | "objectStyles"
+    )
+}
+
+pub(crate) fn chotam_tool_visible(tool: &str) -> bool {
+    matches!(
+        tool,
+        "selection" | "directSelection" | "page" | "gap" | "contentCollector"
+            | "contentPlacer" | "type" | "line" | "pen" | "addAnchorPoint"
+            | "deleteAnchorPoint" | "convertDirectionPoint" | "pencil"
+            | "rectangleFrame" | "ellipseFrame" | "polygonFrame"
+            | "rectangle" | "ellipse" | "polygon" | "scissors"
+            | "freeTransform" | "rotate" | "scale" | "shear" | "gradient"
+            | "gradientFeather" | "note" | "eyedropper" | "hand" | "zoom"
+    )
 }
 
 /// The CHOTAM menu tree: book-typesetting commands only, while the shared engine remains intact.
