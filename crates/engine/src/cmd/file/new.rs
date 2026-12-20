@@ -45,8 +45,8 @@ fn new_document(nd: &NewDocument) -> Document {
             st.para.world_ready = Some(true);
             st.para.hyphenate = Some(false);
             st.para.align = Some(designcraft_doc::Align::FullyJustified);
-            st.chars.font_family = "Frank Ruhl CLM".into();
-            st.chars.size = 11.0;
+            st.chars.font_family = Some("Frank Ruhl CLM".into());
+            st.chars.size = Some(11.0);
         }
     }
     d

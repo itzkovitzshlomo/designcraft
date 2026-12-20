@@ -4,7 +4,7 @@ use designcraft_color::{Swatch, SwatchValue};
 use designcraft_doc::{CharAttrs, CharacterStyle, Effects, Item, ObjectStyle, ParaAttrs, ParagraphStyle, Styles};
 use serde_json::{Value, json};
 
-use super::{CommandSpec, bad, cmd, has_doc, has_text_or_frames, has_text_or_selection, ok, str_param};
+use super::{CommandSpec, bad, bool_or, cmd, has_doc, has_text_or_frames, has_text_or_selection, ok, str_param};
 use crate::{Result, Session};
 
 mod color;
@@ -72,7 +72,7 @@ pub fn specs() -> Vec<CommandSpec> {
             |s, p| {
                 let (page, spread_index) = {
                     let d = s.doc()?;
-                    let (si, spread) = d.spreads.iter().enumerate().find(|(_, sp)| !sp.pages.is_empty())
+                    let (si, spread) = d.doc.spreads.iter().enumerate().find(|(_, sp)| !sp.pages.is_empty())
                         .ok_or_else(|| bad("chotam.layout.shulchanAruch.create", "document has no page"))?;
                     (spread.pages[0].clone(), si)
                 };
@@ -169,7 +169,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 s.edit(|d, _| {
                     let (created, preserved) =
                         designcraft_doc::chotam::install_hebrew_book_styles(d.styles_mut());
-                    ok(json!({"created": created, "preserved": preserved}))
+                    Ok(json!({"created": created, "preserved": preserved}))
                 })
             }
         ),
@@ -213,7 +213,7 @@ pub fn specs() -> Vec<CommandSpec> {
                             story.format_paras(target.range.clone(), |format| format.para.merge(&attrs));
                         }
                     }
-                    ok(json!({"role": role_name, "targets": count, "direction": "rightToLeft", "worldReady": true}))
+                    Ok(json!({"role": role_name, "targets": count, "direction": "rightToLeft", "worldReady": true}))
                 })
             }
         ),
@@ -265,7 +265,7 @@ pub fn specs() -> Vec<CommandSpec> {
                             }
                         }
                     }
-                    ok(json!({"paragraphsFormatted": applied}))
+                    Ok(json!({"paragraphsFormatted": applied}))
                 })
             }
         ),
