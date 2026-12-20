@@ -79,8 +79,100 @@ pub(super) fn parse_entries(entries: &[&str]) -> Vec<Item> {
 }
 
 /// The whole menu tree (InDesign order).
+/// The CHOTAM product surface is intentionally narrower than the upstream DesignCraft menu.
+/// Keep the underlying engine commands available to document operations and automation; this filter
+/// only removes unrelated entries from the end-user menus and panel/workspace pickers.
+fn chotam_item_visible(menu: &str, id: &str, params: &Value) -> bool {
+    if id == "window.panel" {
+        let panel = params.get("panel").and_then(Value::as_str).unwrap_or("");
+        return matches!(
+            panel,
+            "align" | "book" | "character" | "characterStyles" | "color" | "glyphs"
+                | "layers" | "library" | "links" | "pages" | "paragraph"
+                | "paragraphStyles" | "preflight" | "properties" | "scripts"
+                | "separations" | "specialCharacters" | "story" | "stroke"
+                | "swatches" | "table" | "tags" | "textWrap" | "typography"
+                | "objectStyles"
+        );
+    }
+    if id == "window.workspace" {
+        let name = params.get("name").and_then(Value::as_str).unwrap_or("");
+        return !matches!(name, "Digital Publishing" | "Interactive for PDF");
+    }
+
+    // Digital-publishing, interactive-media and presentation-only features not part of CHOTAM's
+    // book-typesetting workflow.
+    if matches!(
+        id,
+        "app.exportEpub" | "app.exportFixedEpub" | "app.exportHtml" | "app.exportPptx"
+            | "app.exportXml" | "app.exportInteractivePdf" | "app.printBooklet"
+            | "app.exportBatch" | "app.qrCode" | "app.contactSheetDialog"
+            | "app.placeAndLink" | "app.alternateLayoutOptions" | "layout.createAlternate"
+            | "object.caption" | "object.clippingPath" | "object.clippingPathOptions"
+            | "flex.add" | "flex.convert" | "flex.remove" | "object.pathfinder"
+            | "object.dropShadow" | "object.innerShadow" | "object.outerGlow"
+            | "object.innerGlow" | "object.bevel" | "object.satin"
+            | "object.feather" | "object.directionalFeather"
+            | "type.tateChuYoko" | "app.rubyDialog" | "type.kenten" | "type.warichu"
+            | "math.insert" | "changes.track" | "changes.acceptAll" | "changes.rejectAll"
+            | "note.new" | "note.convertFromText" | "note.previous" | "note.next"
+            | "app.flattener" | "view.flattenerPreview" | "view.togglePresentation"
+    ) {
+        return false;
+    }
+
+    if menu == "Help" && matches!(id, "help.discord" | "help.appPage" | "help.website" | "help.issues") {
+        return false;
+    }
+
+    // Remove non-print proof simulations; retain real print separations and preflight tools.
+    if id == "view.proofSetup" {
+        let target = params.get("target").and_then(Value::as_str).unwrap_or("");
+        if !target.is_empty() {
+            return matches!(target, "workingCmyk" | "srgb");
+        }
+        if params.get("simulatePaper").is_some() {
+            return false;
+        }
+    }
+    true
+}
+
+fn retain_chotam_items(items: &mut Vec<Item>, menu: &str) {
+    for item in items.iter_mut() {
+        if let Item::Sub(_, children) = item {
+            retain_chotam_items(children, menu);
+        }
+    }
+    items.retain(|item| match item {
+        Item::Cmd { id, params, .. } => chotam_item_visible(menu, id, params),
+        Item::Sub(_, children) => !children.is_empty(),
+        Item::Sep => true,
+    });
+    let mut compact = Vec::with_capacity(items.len());
+    for item in items.drain(..) {
+        if matches!(item, Item::Sep) && (compact.is_empty() || matches!(compact.last(), Some(Item::Sep))) {
+            continue;
+        }
+        compact.push(item);
+    }
+    if matches!(compact.last(), Some(Item::Sep)) {
+        compact.pop();
+    }
+    *items = compact;
+}
+
+/// The CHOTAM menu tree: book-typesetting commands only, while the shared engine remains intact.
 pub fn menu_tree() -> Vec<(&'static str, Vec<Item>)> {
-    MENUS.iter().map(|(m, e)| (*m, parse_entries(e))).collect()
+    MENUS
+        .iter()
+        .map(|(menu, entries)| {
+            let mut items = parse_entries(entries);
+            retain_chotam_items(&mut items, menu);
+            (*menu, items)
+        })
+        .filter(|(_, items)| !items.is_empty())
+        .collect()
 }
 
 /// A row of the macOS application menu (the menu named after the app).
