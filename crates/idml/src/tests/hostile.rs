@@ -91,7 +91,9 @@ fn deep_nesting_is_dropped_with_a_warning_instead_of_overflowing_the_stack() {
         ("GraphicLayer", in_story(&wrapped("GraphicLayer", 240))),
     ];
     for (i, (dropped, idml)) in cases.into_iter().enumerate() {
+        eprintln!("hostile IDML case {i} ({dropped}): starting");
         let imported = import_on_a_small_stack(idml).unwrap_or_else(|e| panic!("case {i} ({dropped}): {e}"));
+        eprintln!("hostile IDML case {i} ({dropped}): imported");
         let warned = imported.warnings.iter().any(|w| w.contains("nested too deeply") && w.contains(dropped));
         assert!(warned, "case {i} ({dropped}): {:?}", imported.warnings);
     }
