@@ -132,7 +132,9 @@ pub fn read_document(path: &str, cancel: &std::sync::atomic::AtomicBool) -> Resu
         matches!(craft_file_formats::detect("", &bytes), Some(craft_file_formats::Format::DesignCraft | craft_file_formats::Format::DesignCraftJson));
     let legacy = (format == Some(craft_file_formats::Format::Indd) && !native).then(|| load_bytes(&bytes).ok()).flatten();
     if format == Some(craft_file_formats::Format::Idml) || (!native && format == Some(craft_file_formats::Format::Indd) && legacy.is_none()) {
-        return Ok(ReadDocument { path: path.to_string(), disk_version, content: ReadContent::Interchange(bytes) });
+        return Err(EngineError::Other(format!(
+            "{path}: IDML/InDesign import is temporarily disabled. Open a .designcraft document instead."
+        )));
     }
     if !native && legacy.is_none() {
         return Err(bad("file.open", format!("{path}: not a DesignCraft or IDML file")));
@@ -254,10 +256,9 @@ fn open_bytes(s: &mut Session, title: Option<&str>, b: &[u8], params: Option<&Va
         matches!(craft_file_formats::detect("", b), Some(craft_file_formats::Format::DesignCraft | craft_file_formats::Format::DesignCraftJson));
     let legacy = (format == Some(craft_file_formats::Format::Indd) && !native).then(|| load_bytes(b).ok()).flatten();
     if format == Some(craft_file_formats::Format::Idml) || (!native && format == Some(craft_file_formats::Format::Indd) && legacy.is_none()) {
-        return match params {
-            Some(p) => crate::cmd::interchange::open_idml(s, p),
-            None => crate::cmd::interchange::open_idml(s, &json!({"name": name, "base64": super::bytes::base64_encode(b)})),
-        };
+        return Err(EngineError::Other(format!(
+            "{name}: IDML/InDesign import is temporarily disabled. Open a .designcraft document instead."
+        )));
     }
     // A zip of a package folder: its document, with the fonts of the Document Fonts folder beside it.
     if packages && super::package::is_zipped_package(b) {
