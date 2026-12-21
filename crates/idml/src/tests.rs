@@ -1621,7 +1621,7 @@ fn round_trips_footnotes_and_options() {
 #[test]
 fn round_trips_hebrew_sefer_footnotes_and_rtl_story() {
     let mut d = Document::new(&NewDocument::default());
-    let (created, _) = designcraft_doc::chotam::install_hebrew_book_styles(&mut d.styles);
+    let (created, _) = designcraft_doc::chotam::install_hebrew_book_styles(std::sync::Arc::make_mut(&mut d.styles));
     assert!(created.contains(&"CHOTAM/הערת שוליים".to_string()));
     d.footnote_options = designcraft_doc::chotam::hebrew_footnote_options();
 
