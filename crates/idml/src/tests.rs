@@ -1618,6 +1618,44 @@ fn round_trips_footnotes_and_options() {
     assert_eq!(back.item(s.frames[0]).unwrap().text_frame().unwrap().options.footnotes, Some(frame_footnotes));
 }
 
+#[test]
+fn round_trips_hebrew_sefer_footnotes_and_rtl_story() {
+    let mut d = Document::new(&NewDocument::default());
+    let (created, _) = designcraft_doc::chotam::install_hebrew_book_styles(&mut d.styles);
+    assert!(created.contains(&"CHOTAM/הערת שוליים".to_string()));
+    d.footnote_options = designcraft_doc::chotam::hebrew_footnote_options();
+
+    let lid = d.default_layer();
+    let (_, sid) = d
+        .add_text_frame(
+            SpreadRef::Doc(0),
+            Rect::new(40.0, 40.0, 400.0, 400.0),
+            lid,
+            "טקסט גוף עברי.",
+            ParaFormat::default(),
+        )
+        .unwrap();
+    {
+        let s = d.story_mut(sid).unwrap();
+        s.direction = designcraft_doc::TextDirection::RightToLeft;
+        let at = s.text.len();
+        s.insert_note(at, "הערת שוליים בעברית.", ParaFormat::default());
+    }
+    d.check().unwrap();
+
+    let back = import_idml(&export_idml(&d)).unwrap();
+    back.check().unwrap();
+    assert_eq!(back.footnote_options, d.footnote_options);
+    assert_eq!(
+        back.footnote_options.para_style,
+        "CHOTAM/הערת שוליים"
+    );
+    let story = back.story(sid).expect("Hebrew story survives IDML round trip");
+    assert_eq!(story.direction, designcraft_doc::TextDirection::RightToLeft);
+    assert_eq!(story.notes.len(), 1);
+    assert_eq!(story.notes[0].text.text, "הערת שוליים בעברית.");
+}
+
 /// IDML has no endnote structure written yet, so each endnote reference keeps its number as
 /// superscript text: the place of the endnote isn't lost (#2753).
 #[test]
