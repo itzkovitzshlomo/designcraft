@@ -714,7 +714,14 @@ fn read_packaged_link(link: &str, package: Option<&std::path::Path>, cap: u64) -
     None
 }
 
-pub(crate) fn open_idml(s: &mut Session, p: &Value) -> Result<Value> {
+pub(crate) fn open_idml(_s: &mut Session, _p: &Value) -> Result<Value> {
+    Err(EngineError::Other(
+        "IDML/InDesign import is temporarily disabled. Open a .designcraft document instead.".into(),
+    ))
+}
+
+#[allow(dead_code)]
+fn open_idml_legacy_disabled(s: &mut Session, p: &Value) -> Result<Value> {
     if let Some(b) = str_param(p, "base64") {
         let name = str_param(p, "name").unwrap_or_default();
         return import_interchange(s, base64_decode(b), None, name.to_string(), without_document_extension(name).to_string());
