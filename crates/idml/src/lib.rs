@@ -28,8 +28,9 @@
 //! characters and breaks, text threading, ruler and liquid guides, and stored page liquid rules.
 //!
 //! ## TODO (ignored on import / not written on export)
-//! - Tables, footnotes, anchored/inline objects, notes, tracked changes, hyperlinks, index and
-//!   cross-reference markers, text variables, conditions, XML structure (`XML/*` parts).
+//! - Editorial notes, tracked changes, hyperlinks, cross-reference markers, text variables,
+//!   conditions and XML structure (`XML/*` parts). Tables, footnotes and supported anchored
+//!   text objects are handled by the import/export paths below; see the regression tests.
 //! - Parent-of-parent page mapping beyond `AppliedMaster`, alternate layouts, liquid object constraints.
 //! - Nested/GREP/line styles, bullets & numbering details (number format), OpenType
 //!   feature flags, paragraph borders, grid alignment, custom dashed stroke styles; column rule
