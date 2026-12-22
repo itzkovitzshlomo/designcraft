@@ -40,5 +40,7 @@
       "[#DesigncraftExe]"
     ]
   ],
-  "mode": "dualScope"
+  "mode": "dualScope",
+  "displayName": "צורה",
+  "manufacturer": "Tzura"
 }
