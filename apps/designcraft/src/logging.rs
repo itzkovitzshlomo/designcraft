@@ -3,11 +3,11 @@
 //! Without a logger every `log::warn!`/`log::error!` in the workspace (the crash guard's panic
 //! report, a failed crash-recovery save, font folders that can't be read) vanished. A launch from
 //! a desktop menu has no terminal, so the file is what a bug report can attach:
-//! `<settings dir>/logs/designcraft.log` (the directory beside `ui.json` and `prefs.json`, see
-//! `config_dir` in `main.rs`). Each start moves the previous log to `designcraft.1.log` (and that
+//! `<settings dir>/logs/tzura.log` (the directory beside `ui.json` and `prefs.json`, see
+//! `config_dir` in `main.rs`). Each start moves the previous log to `tzura.1.log` (and that
 //! one to `.2`), so the log of a run that crashed survives the next launch.
 //!
-//! Levels: `info` for DesignCraft's own crates, `warn` for everything else (wgpu and naga are
+//! Levels: `info` for Tzura's own crates, `warn` for everything else (wgpu and naga are
 //! chatty). `RUST_LOG` replaces that with env_logger-style directives: `debug`,
 //! `warn,designcraft_render=trace`, `wgpu_core=info`. A directive ending in `*` matches every
 //! target that starts with it (`designcraft*=debug`).
@@ -25,8 +25,8 @@ use std::time::SystemTime;
 use log::LevelFilter;
 
 /// The current log file's name inside the log directory.
-pub const LOG_FILE: &str = "designcraft.log";
-/// How many previous logs are kept (`designcraft.1.log` … `designcraft.<KEEP>.log`).
+pub const LOG_FILE: &str = "tzura.log";
+/// How many previous logs are kept (`tzura.1.log` … `designcraft.<KEEP>.log`).
 pub const KEEP: usize = 2;
 /// The log file stops growing past this size (a runaway warning can't fill the disk).
 pub const MAX_FILE_BYTES: u64 = 16 * 1024 * 1024;
@@ -103,7 +103,7 @@ pub fn timestamp(t: SystemTime) -> String {
 }
 
 fn numbered(dir: &Path, n: usize) -> PathBuf {
-    if n == 0 { dir.join(LOG_FILE) } else { dir.join(format!("designcraft.{n}.log")) }
+    if n == 0 { dir.join(LOG_FILE) } else { dir.join(format!("tzura.{n}.log")) }
 }
 
 /// Shift the previous logs up one (`.log` → `.1.log` → … → `.<KEEP>.log`, the oldest dropped)
@@ -344,8 +344,8 @@ mod tests {
             std::fs::write(&path, format!("run {run}")).expect("write");
         }
         assert_eq!(std::fs::read_to_string(dir.join(LOG_FILE)).expect("current"), "run 4");
-        assert_eq!(std::fs::read_to_string(dir.join("designcraft.1.log")).expect("1"), "run 3");
-        assert_eq!(std::fs::read_to_string(dir.join("designcraft.2.log")).expect("2"), "run 2");
+        assert_eq!(std::fs::read_to_string(dir.join("tzura.1.log")).expect("1"), "run 3");
+        assert_eq!(std::fs::read_to_string(dir.join("tzura.2.log")).expect("2"), "run 2");
         assert!(!dir.join("designcraft.3.log").exists(), "only {KEEP} old logs are kept");
         let _ = std::fs::remove_dir_all(&dir);
     }
