@@ -4,7 +4,7 @@ name: Packaging lint
 
 on:
   push:
-    branches: [main, release]
+    branches: [main, release, chotam/productization]
     paths: [".github/workflows/**", "packaging/**", "assets/app-icon/**", ".github/nightly-linux-signing-key.asc", "sonar-project.properties"]
   pull_request:
     paths: [".github/workflows/**", "packaging/**", "assets/app-icon/**", ".github/nightly-linux-signing-key.asc", "sonar-project.properties"]
