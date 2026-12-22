@@ -1,6 +1,5 @@
 //! Help › About Tzura: tabs About · Contributors · Models. About is the splash with the
-//! ArtCraft mark, version, and community links (Discord first and largest), plus the other ArtCraft
-//! apps; Contributors and Models are the compiled-in credits (`crate::credits`).
+//! the Tzura mark and version; Contributors and Models retain factual third-party credits (`crate::credits`).
 
 use designcraft_engine::links;
 use egui::{Color32, Rect, Stroke, pos2, vec2};
@@ -16,7 +15,7 @@ pub const DISCORD: Color32 = Color32::from_rgb(0x17, 0x2b, 0x3a);
 /// The About window's tabs, in `UiState::about_tab` order (`help.about {tab}` names them in lowercase).
 pub const ABOUT_TABS: [&str; 3] = ["About", "Contributors", "Models"];
 
-/// Paint the ArtCraft mark into `rect` (square), rasterised once per size and cached, on a painter that is not a `Ui`'s (a framework picture's).
+/// Paint the Tzura mark into `rect` (square), rasterised once per size and cached, on a painter that is not a `Ui`'s (a framework picture's).
 pub fn paint_mark_in(_ctx: &egui::Context, painter: &egui::Painter, rect: Rect, color: Color32) {
     let side = rect.width().min(rect.height());
     let tile = Rect::from_center_size(rect.center(), vec2(side, side));
@@ -69,7 +68,7 @@ mod framework {
     use craft_ui_widgets::buttons::{Button, Link};
     use craft_ui_widgets::choice::Segmented;
     use craft_ui_widgets::contract::{Bind, Entry, LeastWidth, Politeness, Props as _, Show as _, ShowContainer as _, Sizing, announce};
-    use craft_ui_widgets::display::{Divider, Picture, PictureSize, Shade, Text};
+    use craft_ui_widgets::display::{Picture, PictureSize, Shade, Text};
     use craft_ui_widgets::layout_components::{Row, Stack};
     use craft_ui_widgets::list::{ThumbAspect, ThumbSize};
     use craft_ui_widgets::primitives::{IconSpec, Span};
@@ -130,7 +129,7 @@ mod framework {
                 .show(ui, |ui, _| {
                     Stack::new().id_salt("about").fill_width().show(ui, |ui, _| {
                         let entries: Vec<Entry<String>> = ABOUT_TABS.iter().enumerate().map(|(i, l)| Entry::new(i.to_string(), tr(l))).collect();
-                        let out = Segmented::new(tr("About DesignCraft"), Bind::given(tab.to_string()), &entries).id_salt("about_tabs").show(ui);
+                        let out = Segmented::new(tr("About Tzura"), Bind::given(tab.to_string()), &entries).id_salt("about_tabs").show(ui);
                         if let Some(picked) = out.events.committed().and_then(|v| v.parse::<u8>().ok()) {
                             next_tab = picked;
                         }
