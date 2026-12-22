@@ -78,79 +78,64 @@ mod framework {
     use craft_ui_widgets::text::TextField;
     use std::cell::RefCell;
 
-    /// 128 px stable full-bleed rounded tile (`#7bb51c` field), averaged down to `ICON_TEXTURE_SIDE` when decoded.
-    const STABLE_ICON_PNG: &[u8] = include_bytes!("../../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.designcraft.png");
-    /// 256 px nightly full-bleed rounded tile (`#26400f` field), matching the window and taskbar icon, averaged down
-    /// to `ICON_TEXTURE_SIDE` when decoded.
-    const NIGHTLY_ICON_PNG: &[u8] = include_bytes!("../../../../assets/app-icon/designcraft-nightly.png");
-    const STABLE_ICON_KEY: u64 = 0x6465_7369_676e_6372;
-    const NIGHTLY_ICON_KEY: u64 = 0x6465_7369_676e_6e74;
-
-    /// The side of the icon texture in pixels: twice the bar's icon side at 1x, so the store's linear sampling blends
-    /// every source pixel there, and one texel to a pixel at 2x.
+    /// Original Tzura mark: an open book built from a restrained page grid.
+    /// Generated as pixels here so the UI does not depend on the upstream brand assets.
+    const TZURA_ICON_KEY: u64 = 0x747a_7572_615f_6963;
     const ICON_TEXTURE_SIDE: usize = 32;
 
-    /// `src`, `w` x `h` premultiplied RGBA, averaged down by whole boxes of source pixels to `side` x `side`.
-    /// Sampling a large tile at icon size would skip most of its pixels; the box average keeps them all.
-    fn box_downscale(src: &[u8], w: usize, h: usize, side: usize) -> egui::ColorImage {
-        let mut pixels = Vec::with_capacity(side * side);
-        for y in 0..side {
-            let (y0, y1) = (y * h / side, ((y + 1) * h / side).max(y * h / side + 1).min(h));
-            for x in 0..side {
-                let (x0, x1) = (x * w / side, ((x + 1) * w / side).max(x * w / side + 1).min(w));
-                let mut sum = [0_u32; 4];
-                for sy in y0..y1 {
-                    for sx in x0..x1 {
-                        let at = (sy * w + sx) * 4;
-                        for (acc, v) in sum.iter_mut().zip(&src[at..at + 4]) {
-                            *acc += u32::from(*v);
-                        }
-                    }
+    fn decode_tzura_icon() -> egui::ColorImage {
+        let mut image = egui::ColorImage::filled([ICON_TEXTURE_SIDE, ICON_TEXTURE_SIDE], egui::Color32::TRANSPARENT);
+        let ink = egui::Color32::from_rgb(23, 43, 58);
+        let paper = egui::Color32::from_rgb(246, 244, 239);
+        let brass = egui::Color32::from_rgb(181, 138, 74);
+        let rule = egui::Color32::from_rgb(112, 125, 132);
+
+        for y in 0..ICON_TEXTURE_SIDE {
+            for x in 0..ICON_TEXTURE_SIDE {
+                let dx = if x < 5 { 5 - x } else if x >= 27 { x - 26 } else { 0 };
+                let dy = if y < 5 { 5 - y } else if y >= 27 { y - 26 } else { 0 };
+                if dx * dx + dy * dy <= 25 {
+                    image.pixels[y * ICON_TEXTURE_SIDE + x] = ink;
                 }
-                let n = ((y1 - y0) * (x1 - x0)) as u32;
-                let avg = |c: u32| ((c + n / 2) / n) as u8;
-                pixels.push(egui::Color32::from_rgba_premultiplied(avg(sum[0]), avg(sum[1]), avg(sum[2]), avg(sum[3])));
             }
         }
-        egui::ColorImage { size: [side, side], source_size: egui::vec2(side as f32, side as f32), pixels }
-    }
 
-    fn decode_icon(png: &[u8]) -> egui::ColorImage {
-        if let Some(pm) = designcraft_render::decode_pixmap(png) {
-            let (w, h) = (usize::from(pm.width()), usize::from(pm.height()));
-            let bytes = pm.data_as_u8_slice();
-            if w >= ICON_TEXTURE_SIDE && h >= ICON_TEXTURE_SIDE && bytes.len() == w.saturating_mul(h).saturating_mul(4) {
-                return box_downscale(bytes, w, h, ICON_TEXTURE_SIDE);
+        for y in 7..25 {
+            let inset = (y - 7) / 9;
+            let left_start = 6 + inset;
+            let right_end = 26 - inset;
+            for x in left_start..16 {
+                image.pixels[y * ICON_TEXTURE_SIDE + x] = paper;
+            }
+            for x in 16..right_end {
+                image.pixels[y * ICON_TEXTURE_SIDE + x] = paper;
             }
         }
-        egui::ColorImage::filled([1, 1], egui::Color32::TRANSPARENT)
+
+        for y in 8..25 {
+            image.pixels[y * ICON_TEXTURE_SIDE + 15] = brass;
+            image.pixels[y * ICON_TEXTURE_SIDE + 16] = brass;
+        }
+        for y in [12usize, 16, 20] {
+            for x in 9..14 {
+                image.pixels[y * ICON_TEXTURE_SIDE + x] = rule;
+            }
+            for x in 18..23 {
+                image.pixels[y * ICON_TEXTURE_SIDE + x] = rule;
+            }
+        }
+        image
     }
 
-    fn decode_stable_icon() -> egui::ColorImage {
-        decode_icon(STABLE_ICON_PNG)
-    }
-
-    fn decode_nightly_icon() -> egui::ColorImage {
-        decode_icon(NIGHTLY_ICON_PNG)
-    }
-
-    /// The app icon at the start of the bar: decorative (empty label -> `Role::None`, `Sense::empty()`),
-    /// matching PhotoCraft's title-bar mark so screen readers do not repeat the title bar's name and
-    /// the mark does not intercept focus or window-bar interaction.
+    /// Decorative app mark; the empty accessible label avoids repeating the window title.
     fn app_mark(channel: crate::channel::Channel) -> Picture<'static> {
-        match channel {
-            crate::channel::Channel::Stable => Picture::new("", STABLE_ICON_KEY, &decode_stable_icon),
-            crate::channel::Channel::NightlyV1 => Picture::new("", NIGHTLY_ICON_KEY, &decode_nightly_icon),
-        }
-        .id_salt("app_bar_icon")
+        let _ = channel;
+        Picture::new("", TZURA_ICON_KEY, &decode_tzura_icon).id_salt("app_bar_icon")
     }
 
     #[cfg(all(test, not(target_arch = "wasm32")))]
-    pub(in super::super) fn app_icon_image(channel: crate::channel::Channel) -> egui::ColorImage {
-        match channel {
-            crate::channel::Channel::Stable => decode_stable_icon(),
-            crate::channel::Channel::NightlyV1 => decode_nightly_icon(),
-        }
+    pub(in super::super) fn app_icon_image(_channel: crate::channel::Channel) -> egui::ColorImage {
+        decode_tzura_icon()
     }
 
     /// What the bar asks for, run once its components are shown.
