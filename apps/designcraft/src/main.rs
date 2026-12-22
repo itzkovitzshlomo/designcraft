@@ -279,7 +279,7 @@ fn services() -> Services {
 }
 
 /// The window's agents link: the person's consent (Let AI agents use this window; with the `AI-MCP` flag the
-/// ArtCraft Launcher's switch), the agent settings saved in the settings folder (where `designcraft-cli mcp` reads them) and the folders agent requests run in.
+/// ArtCraft Launcher's switch), the agent settings saved in the settings folder (where `Tzura-cli mcp` reads them) and the folders agent requests run in.
 fn agents(ctx: &egui::Context, control_port: Option<u16>) -> designcraft_ui_egui::agents::Agents {
     use designcraft_mcp::agents as cli;
     let dir = profile::config_dir();
@@ -307,7 +307,7 @@ fn agents(ctx: &egui::Context, control_port: Option<u16>) -> designcraft_ui_egui
 }
 
 /// What agent requests in the window may do with `folders`: the folder checks a headless agent
-/// session runs under (`designcraft-cli mcp`).
+/// session runs under (`Tzura-cli mcp`).
 fn agent_scope(folders: &craft_control::agents::AgentFolders) -> Result<designcraft_ui_egui::control::AgentScope, String> {
     let roots = designcraft_mcp::agents::roots_for(folders, profile::config_dir().as_deref())?;
     Ok(designcraft_ui_egui::control::AgentScope { folders: designcraft_mcp::agents::folders_answer(Some(&roots)), roots })
