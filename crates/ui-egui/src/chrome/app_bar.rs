@@ -86,9 +86,9 @@ mod framework {
     use std::cell::RefCell;
 
     /// Original Tzura mark: an open book built from a restrained page grid.
-    /// Generated as pixels here so the UI does not depend on the upstream brand assets.
+    /// Generated at high resolution so the same artwork serves the title bar and Windows taskbar.
     const TZURA_ICON_KEY: u64 = 0x747a_7572_615f_6963;
-    const ICON_TEXTURE_SIDE: usize = 32;
+    const ICON_TEXTURE_SIDE: usize = 128;
 
     fn decode_tzura_icon() -> egui::ColorImage {
         let mut image = egui::ColorImage::filled([ICON_TEXTURE_SIDE, ICON_TEXTURE_SIDE], egui::Color32::TRANSPARENT);
@@ -96,39 +96,32 @@ mod framework {
         let paper = egui::Color32::from_rgb(246, 244, 239);
         let brass = egui::Color32::from_rgb(181, 138, 74);
         let rule = egui::Color32::from_rgb(112, 125, 132);
+        let scale = ICON_TEXTURE_SIDE as f32 / 32.0;
 
         for y in 0..ICON_TEXTURE_SIDE {
             for x in 0..ICON_TEXTURE_SIDE {
-                let dx = if x < 5 { 5 - x } else if x >= 27 { x - 26 } else { 0 };
-                let dy = if y < 5 { 5 - y } else if y >= 27 { y - 26 } else { 0 };
-                if dx * dx + dy * dy <= 25 {
-                    image.pixels[y * ICON_TEXTURE_SIDE + x] = ink;
+                let gx = x as f32 / scale;
+                let gy = y as f32 / scale;
+                let dx = if gx < 5.0 { 5.0 - gx } else if gx >= 27.0 { gx - 26.0 } else { 0.0 };
+                let dy = if gy < 5.0 { 5.0 - gy } else if gy >= 27.0 { gy - 26.0 } else { 0.0 };
+                if dx * dx + dy * dy <= 25.0 {
+                    let mut pixel = ink;
+                    if gy >= 7.0 && gy < 25.0 {
+                        let inset = ((gy - 7.0) / 9.0).floor();
+                        if (gx >= 6.0 + inset && gx < 16.0) || (gx >= 16.0 && gx < 26.0 - inset) {
+                            pixel = paper;
+                        }
+                    }
+                    if gx >= 15.0 && gx < 17.0 && gy >= 8.0 && gy < 25.0 {
+                        pixel = brass;
+                    }
+                    if [12.0, 16.0, 20.0].iter().any(|line| (gy - line).abs() < 0.55)
+                        && ((gx >= 9.0 && gx < 14.0) || (gx >= 18.0 && gx < 23.0))
+                    {
+                        pixel = rule;
+                    }
+                    image.pixels[y * ICON_TEXTURE_SIDE + x] = pixel;
                 }
-            }
-        }
-
-        for y in 7..25 {
-            let inset = (y - 7) / 9;
-            let left_start = 6 + inset;
-            let right_end = 26 - inset;
-            for x in left_start..16 {
-                image.pixels[y * ICON_TEXTURE_SIDE + x] = paper;
-            }
-            for x in 16..right_end {
-                image.pixels[y * ICON_TEXTURE_SIDE + x] = paper;
-            }
-        }
-
-        for y in 8..25 {
-            image.pixels[y * ICON_TEXTURE_SIDE + 15] = brass;
-            image.pixels[y * ICON_TEXTURE_SIDE + 16] = brass;
-        }
-        for y in [12usize, 16, 20] {
-            for x in 9..14 {
-                image.pixels[y * ICON_TEXTURE_SIDE + x] = rule;
-            }
-            for x in 18..23 {
-                image.pixels[y * ICON_TEXTURE_SIDE + x] = rule;
             }
         }
         image
