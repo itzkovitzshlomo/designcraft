@@ -157,7 +157,7 @@ pub(crate) fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
             if rt.managed_window_open {
                 let tr = |s: &str| crate::i18n::tr(&app.ui.language, s).to_string();
                 let message = tr("Updates are managed by {who}.").replace("{who}", who);
-                rt.managed_window_open = message_dialog(&ctx, "updates_managed_dialog", tr("DesignCraft Updates"), message, tr("OK"));
+                rt.managed_window_open = message_dialog(&ctx, "updates_managed_dialog", tr("Tzura Updates"), message, tr("OK"));
             }
             return;
         }
@@ -191,7 +191,7 @@ pub(crate) fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
     if app.updates_rt.manual_window_open {
         let tr = |s: &str| crate::i18n::tr(&app.ui.language, s).to_string();
         let message = tr("Update check is not supported in the web browser.");
-        app.updates_rt.manual_window_open = message_dialog(&ctx, "updates_web_dialog", tr("DesignCraft Updates"), message, tr("OK"));
+        app.updates_rt.manual_window_open = message_dialog(&ctx, "updates_web_dialog", tr("Tzura Updates"), message, tr("OK"));
     }
 }
 
@@ -270,7 +270,7 @@ mod tests {
         }
         assert!(app.updates_rt.managed_window_open, "the dialog stays open while nothing answers it");
         assert!(labels.iter().any(|l| l == "Updates are managed by ArtCraft Launcher."), "the dialog says who updates this copy: {labels:?}");
-        assert!(labels.iter().any(|l| l == "DesignCraft Updates"), "the dialog has its title: {labels:?}");
+        assert!(labels.iter().any(|l| l == "Tzura Updates"), "the dialog has its title: {labels:?}");
         for pressed in [true, false] {
             frame(
                 &mut app,
@@ -322,8 +322,8 @@ mod tests {
         let release = craft_update::Release {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
-            name: "DesignCraft 99.0.0".into(),
-            html_url: "https://github.com/storytold/designcraft/releases/tag/v99.0.0".into(),
+            name: "Tzura 99.0.0".into(),
+            html_url: "https://github.com/itzkovitzshlomo/CHOTAM-2.0/releases/tag/v99.0.0".into(),
             ..Default::default()
         };
         offer_and_wait(&mut app.updates_rt.updater, release);
