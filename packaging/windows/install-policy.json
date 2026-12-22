@@ -1,59 +1,47 @@
 {
-  "id": "designcraft",
-  "name": "DesignCraft",
+  "id": "tzura",
+  "name": "Tzura",
   "upgradeCode": "49E87D30-BB68-4896-AA1D-F45C833CFC3C",
   "sources": [
     "designcraft.wxs",
     "installer-ui.wxs"
   ],
-  "icon": "assets/app-icon/designcraft.ico",
+  "icon": "assets/app-icon/tzura.ico",
   "localization": [],
   "extensions": [],
   "payloads": [
     "NOTICE",
-    "designcraft-cli.exe",
-    "designcraft.exe"
+    "Tzura-cli.exe",
+    "Tzura.exe"
   ],
   "registry": [
     [
       "-1",
-      "Software\\Classes\\Designcraft.Idml\\shell\\open\\command",
-      "",
-      "\"[#DesigncraftExe]\" \"%1\""
-    ],
-    [
-      "-1",
-      "Software\\Classes\\.idml\\OpenWithProgids",
-      "Designcraft.Idml",
-      ""
-    ],
-    [
-      "-1",
-      "Software\\Classes\\Applications\\designcraft.exe",
+      "Software\\Classes\\Applications\\Tzura.exe",
       "FriendlyAppName",
-      "DesignCraft"
+      "צורה"
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\designcraft.exe\\shell\\open\\command",
+      "Software\\Classes\\Applications\\Tzura.exe\\shell\\open\\command",
       "",
       "\"[#DesigncraftExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\designcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\Tzura.exe\\SupportedTypes",
       ".designcraft",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\designcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\Tzura.exe\\SupportedTypes",
       ".idml",
       ""
     ],
     [
       "-1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\designcraft.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\Tzura.exe",
       "",
       "[#DesigncraftExe]"
     ]
