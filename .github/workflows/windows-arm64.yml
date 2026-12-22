@@ -10,7 +10,7 @@ on:
   schedule:
     - cron: "3 5 * * *"
   push:
-    branches: [release]
+    branches: [release, chotam/productization]
   pull_request:
     paths:
       - .github/workflows/windows-arm64.yml
@@ -31,5 +31,5 @@ jobs:
     with:
       app-name: designcraft
       app-dir: Tzura
-      install-relative-path: Programs/Tzura
+      install-relative-path: Programs/Tzura/Tzura
       install-scope: perUser
