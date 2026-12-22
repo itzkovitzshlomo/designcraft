@@ -142,7 +142,7 @@ $Portable = Join-Path $TargetDir "windows-package\tzura-$Version-windows-$Arch-p
 Remove-Item -Recurse -Force $Portable -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $Portable | Out-Null
 Copy-Item (Join-Path $Stage '*.exe') $Portable
-# The marker that makes DesignCraft keep its data in .\DesignCraftData next to the exe instead of
+// The marker that makes Tzura keep its data in .\TzuraData next to the exe instead of
 # %APPDATA% (#574; see apps/designcraft/src/profile.rs).
 Set-Content -Encoding ascii -Path (Join-Path $Portable 'portable.txt') -Value @(
   'Tzura portable: preferences, logs and crash recovery are kept in the TzuraData folder',
