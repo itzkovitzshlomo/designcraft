@@ -47,6 +47,7 @@ try {
   $properties = @{}
   foreach ($row in (Read-Rows $database 'SELECT `Property`, `Value` FROM `Property`' 2)) { $properties[$row[0]] = $row[1] }
   $secureProperties = @($properties['SecureCustomProperties'] -split ';')
+  if ($properties['ProductName'] -ne $policy.displayName) { throw 'MSI ProductName must be the Tzura Hebrew display name.' }
   if ('INSTALLFOLDER' -notin $secureProperties) {
     throw 'The selected installation folder must survive elevation (secure INSTALLFOLDER).'
   }
