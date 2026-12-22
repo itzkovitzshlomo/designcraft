@@ -173,8 +173,8 @@ mod framework {
             let short = commit.get(..12).unwrap_or(commit);
             Text::new(format!("nightly-v1 · {short}")).role(TypeRole::Caption).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
         }
-        Text::new(tr("Page layout for print and screen — fast, open and scriptable.")).sizing(Sizing::FillWidth).show(ui);
-        Text::new(tr("Professional typesetting for Hebrew books and print.")).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
+        Text::new(tr("Professional typesetting for Hebrew books.")).sizing(Sizing::FillWidth).show(ui);
+        Text::new(tr("Page layout and print production, built around Hebrew typography.")).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
         if project_button(ui, tr("Open the Tzura project"), "about_project") {
             *open = Some("appPage");
         }
@@ -191,7 +191,7 @@ mod framework {
                 }
             }
         });
-        Text::new(tr("Open source. No telemetry.")).role(TypeRole::Caption).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
+        Text::new(tr("Built for precise Hebrew typography and print production.")).role(TypeRole::Caption).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
     }
 }
 
