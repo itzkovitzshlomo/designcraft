@@ -1,5 +1,5 @@
-//! Help › About Tzura: tabs About · Contributors · Models. About is the splash with the
-//! the Tzura mark and version; Contributors and Models retain factual third-party credits (`crate::credits`).
+//! Help › About Tzura: tabs About · Contributors · Models. The About tab presents the
+//! Tzura mark and version; Contributors and Models retain factual third-party credits (`crate::credits`).
 
 use designcraft_engine::links;
 use egui::{Color32, Rect, Stroke, pos2, vec2};
@@ -15,7 +15,7 @@ pub const DISCORD: Color32 = Color32::from_rgb(0x17, 0x2b, 0x3a);
 /// The About window's tabs, in `UiState::about_tab` order (`help.about {tab}` names them in lowercase).
 pub const ABOUT_TABS: [&str; 3] = ["About", "Contributors", "Models"];
 
-/// Paint the Tzura mark into `rect` (square), rasterised once per size and cached, on a painter that is not a `Ui`'s (a framework picture's).
+/// Paint the original Tzura book/page mark into a square region.
 pub fn paint_mark_in(_ctx: &egui::Context, painter: &egui::Painter, rect: Rect, color: Color32) {
     let side = rect.width().min(rect.height());
     let tile = Rect::from_center_size(rect.center(), vec2(side, side));
@@ -197,7 +197,7 @@ mod framework {
     }
 }
 
-/// The Join our Discord button as a framework component (see [`framework::discord_button`]).
+/// The Tzura project button as a framework component.
 pub fn discord_framework(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
     framework::discord_button(ui, label, salt)
 }
