@@ -7,6 +7,8 @@ checks and directory costing. An update uses the existing context's remembered e
 chosen folder reaches the elevated installer. Silent machine updates pass `ALLUSERS=1`.
 A cross-context copy is refused; changing context means uninstalling the old copy first.
 
+The visible MSI product and publisher are Tzura / צורה. New installs use `Programs\\Tzura\\Tzura` (per-user) or the matching Program Files folder. The `.designcraft` document extension remains for compatibility with existing project files. IDML is not registered as an open-with format while import is disabled. Two legacy registry aliases are retained solely so the installer can discover and upgrade an older DesignCraft preview in place; they are not the displayed product identity.
+
 App registration follows the selected context. Existing optional shortcuts and file-handler
 choices stay app-owned. No new cleanup operation or model/settings migration is introduced.
 Packaged resources remain package-owned; separately downloaded shared models are not caches
