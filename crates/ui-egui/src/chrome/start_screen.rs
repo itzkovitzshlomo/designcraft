@@ -234,7 +234,7 @@ mod framework {
                             });
                         });
                         if crate::about::project_framework(ui, tr("Open Tzura project"), "start_discord") {
-                            asks.push(Ask::Run("help.discord", json!({})));
+                            asks.push(Ask::Run("help.appPage", json!({})));
                         }
                     });
                 });
