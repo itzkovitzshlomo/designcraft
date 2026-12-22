@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 
-/// The app's slug on getartcraft.com and GitHub.
+/// Tzura's short product slug.
 pub const APP: &str = "tzura";
 /// Project entry point used by the legacy community button; now points to the Tzura repository.
 pub const DISCORD: &str = "https://github.com/itzkovitzshlomo/CHOTAM-2.0";
@@ -43,13 +43,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn links_follow_the_app_slug() {
-        assert!(APP_PAGE.ends_with(&format!("/apps/{APP}")));
-        assert!(GITHUB.ends_with(&format!("/storytold/{APP}")));
+    fn product_links_point_to_the_tzura_repository() {
+        assert_eq!(APP, "tzura");
+        assert_eq!(APP_PAGE, GITHUB);
+        assert_eq!(WEBSITE, GITHUB);
+        assert_eq!(DISCORD, GITHUB);
+        assert_eq!(GITHUB, "https://github.com/itzkovitzshlomo/CHOTAM-2.0");
         assert!(ISSUES.starts_with(GITHUB));
         for k in ["discord", "website", "appPage", "github", "issues"] {
             assert!(get(k).is_some_and(|u| u.starts_with("https://")), "{k}");
             assert_eq!(all()[k], get(k).unwrap());
         }
     }
-}
+}}
