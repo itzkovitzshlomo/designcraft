@@ -10,7 +10,7 @@ pub const COMPILED: BuildFlavor = if cfg!(designcraft_nightly_v1) { BuildFlavor:
 pub const VERSION: &str = env!("DESIGNCRAFT_BUILT_VERSION");
 
 /// The plain `designcraft --version` line, unchanged for stable.
-pub const STABLE_VERSION_LINE: &str = concat!("designcraft ", env!("CARGO_PKG_VERSION"));
+pub const STABLE_VERSION_LINE: &str = concat!("צורה ", env!("CARGO_PKG_VERSION"));
 
 pub fn needs_native_error(flavor: BuildFlavor, desktop_session: bool) -> bool {
     desktop_session && flavor == BuildFlavor::NightlyV1
@@ -43,7 +43,7 @@ mod tests {
     #[test]
     fn nightly_version_query_is_unambiguous_and_never_reinterprets_file_arguments() {
         let version = "0.2.1-nightly.20261124.17.1.gabcdef012345";
-        assert_eq!(version_line(BuildFlavor::Stable, "designcraft 0.2.1", version), "designcraft 0.2.1");
+        assert_eq!(version_line(BuildFlavor::Stable, "צורה 0.2.1", version), "designcraft 0.2.1");
         assert_eq!(version_line(BuildFlavor::NightlyV1, "designcraft 0.2.1", version), format!("DesignCraft {version} (nightly-v1)"));
         assert!(version_query(&["--version".into()]));
         assert!(version_query(&["-V".into()]));
