@@ -37,7 +37,7 @@ pub fn paint_mark_in(_ctx: &egui::Context, painter: &egui::Painter, rect: Rect, 
     }
 }
 
-/// A speech-bubble glyph (drawn in code) for Discord buttons.
+/// The Tzura book/page glyph used by the project button.
 pub fn paint_project_icon(p: &egui::Painter, c: egui::Pos2, s: f32, color: Color32) {
     let point = |x: f32, y: f32| pos2(c.x + (x - 16.0) * s / 32.0, c.y + (y - 16.0) * s / 32.0);
     let left = vec![point(6.0, 7.0), point(15.0, 9.0), point(15.0, 25.0), point(6.0, 23.0)];
