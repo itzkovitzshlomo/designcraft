@@ -61,8 +61,8 @@ pub fn root_with(env: impl Fn(&str) -> Option<OsString>, exe_dir: Option<&Path>)
 }
 
 /// `<dir>/TzuraData` when `dir` holds [`PORTABLE_MARKER`], where `dir` is the folder the
-/// user sees the app in: the executable's, or the one holding `DesignCraft.app` when the executable
-/// sits inside a macOS bundle (`DesignCraft.app/Contents/MacOS`, signed, never edited by hand).
+/// user sees the app in: the executable's, or the one holding `Tzura.app` when the executable
+/// sits inside a macOS bundle (`Tzura.app/Contents/MacOS`, signed, never edited by hand).
 /// A folder named like the marker is no marker. A data folder that cannot be written (a portable
 /// copy unzipped into Program Files) is no portable install either: settings and recovery would be
 /// lost without a word, so the platform paths are used and [`unwritable_portable_dir`] says why.
@@ -151,7 +151,7 @@ mod tests {
     #[test]
     fn inside_a_macos_bundle_the_marker_sits_next_to_the_app() {
         let folder = install("bundle", |marker| std::fs::write(marker, "").unwrap());
-        let exe = folder.join("DesignCraft.app/Contents/MacOS");
+        let exe = folder.join("Tzura.app/Contents/MacOS");
         std::fs::create_dir_all(&exe).unwrap();
         assert_eq!(config_dir_with("macos", environment, Some(&exe)), Some(folder.join("TzuraData")));
         // a marker dropped inside the bundle is not looked at
