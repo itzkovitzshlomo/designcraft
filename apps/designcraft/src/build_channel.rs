@@ -28,8 +28,8 @@ pub fn nightly_commit(version: &str) -> Option<&str> {
     version.rsplit_once(".g").map(|(_, sha)| sha).filter(|sha| sha.len() == 12)
 }
 
-pub fn windows_icon_path(nightly: bool) -> &'static str {
-    if nightly { "../../assets/app-icon/designcraft-nightly.ico" } else { "../../assets/app-icon/designcraft.ico" }
+pub fn windows_icon_path(_nightly: bool) -> &'static str {
+    "../../assets/app-icon/tzura.ico"
 }
 
 #[cfg(test)]
@@ -38,8 +38,8 @@ mod tests {
 
     #[test]
     fn windows_resource_uses_the_flavor_specific_icon_without_changing_stable() {
-        assert_eq!(windows_icon_path(false), "../../assets/app-icon/designcraft.ico");
-        assert_eq!(windows_icon_path(true), "../../assets/app-icon/designcraft-nightly.ico");
+        assert_eq!(windows_icon_path(false), "../../assets/app-icon/tzura.ico");
+        assert_eq!(windows_icon_path(true), "../../assets/app-icon/tzura.ico");
     }
 
     #[test]
