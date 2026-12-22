@@ -166,7 +166,7 @@ Compress-Archive -Path $Portable -DestinationPath $Zip
 # here; .github/workflows/windows-arm64.yml installs and runs it on ARM64 instead.
 $HostArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
 if ($Arch -ne 'arm64' -or $HostArch -eq 'arm64') {
-  Invoke-Native 'designcraft-cli --version' { & (Join-Path $Stage 'Tzura-cli.exe') --version }
+  Invoke-Native 'Tzura-cli --version' { & (Join-Path $Stage 'Tzura-cli.exe') --version }
 } else {
   Write-Output "skipping Tzura-cli --version: an $Arch build doesn't run on this $HostArch machine"
 }
