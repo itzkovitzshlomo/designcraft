@@ -21,7 +21,7 @@
 
     <StandardDirectory Id="ProgramFiles6432Folder">
       <Directory Id="CraftSuiteFolder" Name="Tzura">
-        <Directory Id="INSTALLFOLDER" Name="צורה" />
+        <Directory Id="INSTALLFOLDER" Name="Tzura" />
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="ProgramMenuFolder" />
