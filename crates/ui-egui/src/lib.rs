@@ -6,13 +6,15 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
-/// DesignCraft as craft-update knows it, with its 128 px icon and accent colour: the update
-/// prompt shows both, and an AppImage's menu entry gets the icon.
+/// Tzura's own update identity. Until a public Tzura release feed exists, checks
+/// target only the Tzura repository and never the upstream DesignCraft release stream.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft_update::app::App = craft_update::app::App {
     icon_png: None,
     accent: Some([0xb5, 0x8a, 0x4a]),
-    ..craft_update::suite::DESIGNCRAFT
+    developer: "Tzura",
+    bundle_id_override: Some("com.tzura.typesetter"),
+    ..craft_update::app::App::new("tzura", "צורה", "Hebrew book typesetting", "itzkovitzshlomo/CHOTAM-2.0")
 };
 
 pub mod about;
