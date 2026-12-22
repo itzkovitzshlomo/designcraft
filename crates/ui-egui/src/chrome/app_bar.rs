@@ -32,6 +32,13 @@ pub fn app_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
 #[cfg(all(test, not(target_arch = "wasm32")))]
 pub(super) use framework::app_icon_image;
 
+/// Native window/taskbar icon built from the same original mark as the application bar.
+pub fn app_icon_data() -> egui::IconData {
+    let image = framework::app_icon_image(crate::channel::current());
+    let rgba = image.pixels.into_iter().flat_map(|pixel| pixel.to_array()).collect();
+    egui::IconData { rgba, width: image.size[0] as u32, height: image.size[1] as u32 }
+}
+
 /// Undecorated Windows windows need resize grips as well as caption controls.
 pub(crate) fn resize_borders(app: &mut DesignApp, ui: &mut egui::Ui) {
     if ui.input(|i| i.viewport().maximized.unwrap_or(false) || i.viewport().fullscreen.unwrap_or(false)) {
