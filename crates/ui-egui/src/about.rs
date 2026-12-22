@@ -74,7 +74,7 @@ mod framework {
     use craft_ui_widgets::style::{TypeRole, Variant};
     use craft_ui_widgets::text::SelectableText;
 
-    /// The speech bubble of the Discord buttons.
+    /// The Tzura book mark used by the project button.
     #[derive(craft_ui::contract::MemoProps)]
     struct ProjectMark;
 
@@ -87,18 +87,18 @@ mod framework {
             color: egui::Color32,
             _mirrored: bool,
         ) {
-            paint_chat_icon(painter, rect.center(), rect.width().min(rect.height()), color);
+            paint_project_icon(painter, rect.center(), rect.width().min(rect.height()), color);
         }
     }
 
-    /// The Join our Discord button: the accent button with the speech bubble before its label; whether it was clicked.
+    /// The Tzura project button with the book mark; whether it was clicked.
     pub fn project_button(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
         let face = ProjectMark;
         Button::new(label)
             .id_salt(salt.to_owned())
             .variant(Variant::PRIMARY)
             .icon(IconSpec::glyph(&face))
-            .tooltip(links::DISCORD.to_owned())
+            .tooltip(links::APP_PAGE.to_owned())
             .show(ui)
             .clicked()
     }
@@ -175,8 +175,8 @@ mod framework {
         }
         Text::new(tr("Page layout for print and screen — fast, open and scriptable.")).sizing(Sizing::FillWidth).show(ui);
         Text::new(tr("Professional typesetting for Hebrew books and print.")).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
-        if project_button(ui, tr("Open the Tzura project"), "about_discord") {
-            *open = Some("discord");
+        if project_button(ui, tr("Open the Tzura project"), "about_project") {
+            *open = Some("appPage");
         }
         Text::new(tr("Project source, documentation and issue tracking"))
             .role(TypeRole::Caption)
@@ -197,7 +197,7 @@ mod framework {
 
 /// The Tzura project button as a framework component.
 pub fn project_framework(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
-    framework::discord_button(ui, label, salt)
+    framework::project_button(ui, label, salt)
 }
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
