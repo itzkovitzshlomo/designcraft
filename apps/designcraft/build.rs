@@ -90,8 +90,8 @@ fn main() {
         .set("FileDescription", if nightly { "תוכנת עימוד ספרים — צורה (גרסת בדיקה)" } else { "תוכנת עימוד ספרים — צורה" })
         .set("CompanyName", "Tzura")
         .set("LegalCopyright", "Copyright (c) the CHOTAM authors. Based on DesignCraft; MIT OR Apache-2.0.")
-        .set("OriginalFilename", "designcraft.exe")
-        .set("InternalName", "designcraft");
+        .set("OriginalFilename", "Tzura.exe")
+        .set("InternalName", "tzura");
     if nightly {
         // The Launcher checks the PE ProductVersion against the exact feed identity, not FileVersion.
         res.set("ProductVersion", &built_version);
