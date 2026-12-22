@@ -1,4 +1,4 @@
-name: DesignCraft unsigned nightly
+name: Tzura unsigned test build
 
 # Automated daily schedule at 01:30 UTC plus supervised manual runs by the reviewed manual actors.
 on:
