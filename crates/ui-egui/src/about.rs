@@ -10,7 +10,7 @@ use crate::DesignApp;
 /// Tzura's muted brass accent.
 pub const BRAND: Color32 = Color32::from_rgb(0xb5, 0x8a, 0x4a);
 /// Deep ink used for contrast inside the Tzura project button glyph.
-pub const DISCORD: Color32 = Color32::from_rgb(0x17, 0x2b, 0x3a);
+pub const PROJECT_INK: Color32 = Color32::from_rgb(0x17, 0x2b, 0x3a);
 
 /// The About window's tabs, in `UiState::about_tab` order (`help.about {tab}` names them in lowercase).
 pub const ABOUT_TABS: [&str; 3] = ["About", "Contributors", "Models"];
@@ -38,19 +38,17 @@ pub fn paint_mark_in(_ctx: &egui::Context, painter: &egui::Painter, rect: Rect, 
 }
 
 /// A speech-bubble glyph (drawn in code) for Discord buttons.
-pub fn paint_chat_icon(p: &egui::Painter, c: egui::Pos2, s: f32, color: Color32) {
-    let body = Rect::from_center_size(c - vec2(0.0, s * 0.06), vec2(s, s * 0.72));
-    p.rect_filled(body, s * 0.24, color);
-    let tail = vec![
-        pos2(body.left() + s * 0.22, body.bottom() - 1.0),
-        pos2(body.left() + s * 0.12, body.bottom() + s * 0.24),
-        pos2(body.left() + s * 0.44, body.bottom() - 1.0),
-    ];
-    p.add(egui::Shape::convex_polygon(tail, color, Stroke::NONE));
-    let eye = s * 0.09;
-    let bg = if color.r() as u32 + color.g() as u32 + color.b() as u32 > 380 { DISCORD } else { Color32::WHITE };
-    p.circle_filled(body.center() - vec2(s * 0.18, 0.0), eye, bg);
-    p.circle_filled(body.center() + vec2(s * 0.18, 0.0), eye, bg);
+pub fn paint_project_icon(p: &egui::Painter, c: egui::Pos2, s: f32, color: Color32) {
+    let point = |x: f32, y: f32| pos2(c.x + (x - 16.0) * s / 32.0, c.y + (y - 16.0) * s / 32.0);
+    let left = vec![point(6.0, 7.0), point(15.0, 9.0), point(15.0, 25.0), point(6.0, 23.0)];
+    let right = vec![point(17.0, 9.0), point(26.0, 7.0), point(26.0, 23.0), point(17.0, 25.0)];
+    p.add(egui::Shape::convex_polygon(left, Color32::from_rgb(0xf6, 0xf4, 0xef), Stroke::NONE));
+    p.add(egui::Shape::convex_polygon(right, Color32::from_rgb(0xf6, 0xf4, 0xef), Stroke::NONE));
+    p.line_segment([point(16.0, 8.0), point(16.0, 25.0)], Stroke::new((s / 32.0).max(1.0), color));
+    for y in [12.0, 16.0, 20.0] {
+        p.line_segment([point(9.0, y), point(13.5, y)], Stroke::new((s / 32.0).max(0.8), PROJECT_INK));
+        p.line_segment([point(18.5, y), point(23.0, y)], Stroke::new((s / 32.0).max(0.8), PROJECT_INK));
+    }
 }
 
 pub fn show(app: &mut DesignApp, ctx: &egui::Context) {
@@ -62,7 +60,7 @@ pub fn show(app: &mut DesignApp, ctx: &egui::Context) {
 
 /// Help › About on the framework: a dialog with its three tabs, the same links, commands and credits.
 mod framework {
-    use super::{ABOUT_TABS, BRAND, DesignApp, json, links, paint_chat_icon, paint_mark_in};
+    use super::{ABOUT_TABS, BRAND, DesignApp, json, links, paint_project_icon, paint_mark_in};
     use craft_ui_panels::dialog::Dialog as FrameworkDialog;
     use craft_ui_panels::sections::{DialogRole, FooterButton};
     use craft_ui_widgets::buttons::{Button, Link};
@@ -78,9 +76,9 @@ mod framework {
 
     /// The speech bubble of the Discord buttons.
     #[derive(craft_ui::contract::MemoProps)]
-    struct Chat;
+    struct ProjectMark;
 
-    impl craft_ui_widgets::primitives::Glyph for Chat {
+    impl craft_ui_widgets::primitives::Glyph for ProjectMark {
         fn paint(
             &self,
             painter: &egui::Painter,
@@ -94,8 +92,8 @@ mod framework {
     }
 
     /// The Join our Discord button: the accent button with the speech bubble before its label; whether it was clicked.
-    pub fn discord_button(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
-        let face = Chat;
+    pub fn project_button(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
+        let face = ProjectMark;
         Button::new(label)
             .id_salt(salt.to_owned())
             .variant(Variant::PRIMARY)
@@ -177,7 +175,7 @@ mod framework {
         }
         Text::new(tr("Page layout for print and screen — fast, open and scriptable.")).sizing(Sizing::FillWidth).show(ui);
         Text::new(tr("Professional typesetting for Hebrew books and print.")).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
-        if discord_button(ui, tr("Open the Tzura project"), "about_discord") {
+        if project_button(ui, tr("Open the Tzura project"), "about_discord") {
             *open = Some("discord");
         }
         Text::new(tr("Project source, documentation and issue tracking"))
@@ -198,7 +196,7 @@ mod framework {
 }
 
 /// The Tzura project button as a framework component.
-pub fn discord_framework(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
+pub fn project_framework(ui: &mut egui::Ui, label: String, salt: &str) -> bool {
     framework::discord_button(ui, label, salt)
 }
 
