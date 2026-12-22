@@ -49,10 +49,10 @@
       </Component>
       <Component Id="DesigncraftApp" Guid="DE018EF3-EE87-4E36-9F76-0B7B060A195E">
         <File Id="DesigncraftExe" Source="$(var.BinDir)\Tzura.exe" KeyPath="yes">
-          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="DesignCraft" Description="תוכנת עימוד ספרים — צורה" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="DesigncraftIcon.ico" IconIndex="0" />
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="צורה" Description="תוכנת עימוד ספרים — צורה" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="DesigncraftIcon.ico" IconIndex="0" />
         </File>
 
-        <!-- .designcraft: DesignCraft's own format; DesignCraft is its default app. -->
+        <!-- The existing .designcraft document extension is retained for file compatibility; Tzura is the registered app. -->
         <ProgId Id="Designcraft.Document" Description="Tzura Document" Icon="DesigncraftExe" IconIndex="0">
           <Extension Id="designcraft" ContentType="application/x-designcraft">
             <Verb Id="open" Command="Open" TargetFile="DesigncraftExe" Argument="&quot;%1&quot;" />
@@ -60,9 +60,8 @@
         </ProgId>
         <!-- "Open with" app list and the Run dialog (Win+R "designcraft"). -->
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\Tzura.exe" Name="FriendlyAppName" Value="צורה" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\designcraft.exe\shell\open\command" Value="&quot;[#DesigncraftExe]&quot; &quot;%1&quot;" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\designcraft.exe\SupportedTypes" Name=".designcraft" Value="" Type="string" />
-        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\designcraft.exe\SupportedTypes" Name=".idml" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\Tzura.exe\shell\open\command" Value="&quot;[#DesigncraftExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\Tzura.exe\SupportedTypes" Name=".designcraft" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\Tzura.exe" Value="[#DesigncraftExe]" Type="string" />
       <RegistryValue Root="HKMU" Key="Software\Tzura" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
       </Component>
