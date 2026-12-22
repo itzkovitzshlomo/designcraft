@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 /// A file with this name next to the executable makes the install portable: settings, logs and
 /// recovery data are kept in [`PORTABLE_DATA_DIR`] beside it. The Windows portable zip ships one.
 pub const PORTABLE_MARKER: &str = "portable.txt";
-const PORTABLE_DATA_DIR: &str = "DesignCraftData";
+const PORTABLE_DATA_DIR: &str = "TzuraData";
 
 /// The settings folder of a Stable install; `None` when there is none (`DESIGNCRAFT_CONFIG_DIR`
 /// set empty, or no home folder).
@@ -46,10 +46,10 @@ fn config_dir_with(os: &str, env: impl Fn(&str) -> Option<OsString>, exe_dir: Op
         return (!root.is_empty()).then(|| PathBuf::from(root));
     }
     match os {
-        "macos" => env("HOME").map(|p| PathBuf::from(p).join("Library/Application Support/DesignCraft")),
-        "windows" => env("APPDATA").map(|p| PathBuf::from(p).join("DesignCraft")),
+        "macos" => env("HOME").map(|p| PathBuf::from(p).join("Library/Application Support/Tzura")),
+        "windows" => env("APPDATA").map(|p| PathBuf::from(p).join("Tzura")),
         _ => {
-            env("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| env("HOME").map(|p| PathBuf::from(p).join(".config"))).map(|p| p.join("designcraft"))
+            env("XDG_CONFIG_HOME").map(PathBuf::from).or_else(|| env("HOME").map(|p| PathBuf::from(p).join(".config"))).map(|p| p.join("tzura"))
         }
     }
 }
@@ -60,7 +60,7 @@ pub fn root_with(env: impl Fn(&str) -> Option<OsString>, exe_dir: Option<&Path>)
     env("DESIGNCRAFT_CONFIG_DIR").or_else(|| exe_dir.and_then(portable_dir).map(PathBuf::into_os_string))
 }
 
-/// `<dir>/DesignCraftData` when `dir` holds [`PORTABLE_MARKER`], where `dir` is the folder the
+/// `<dir>/TzuraData` when `dir` holds [`PORTABLE_MARKER`], where `dir` is the folder the
 /// user sees the app in: the executable's, or the one holding `DesignCraft.app` when the executable
 /// sits inside a macOS bundle (`DesignCraft.app/Contents/MacOS`, signed, never edited by hand).
 /// A folder named like the marker is no marker. A data folder that cannot be written (a portable
@@ -143,7 +143,7 @@ mod tests {
     fn portable_marker_keeps_settings_next_to_the_executable() {
         let exe = install("portable", |marker| std::fs::write(marker, "").unwrap());
         for os in ["macos", "windows", "linux"] {
-            assert_eq!(config_dir_with(os, environment, Some(&exe)), Some(exe.join("DesignCraftData")));
+            assert_eq!(config_dir_with(os, environment, Some(&exe)), Some(exe.join("TzuraData")));
         }
         let _ = std::fs::remove_dir_all(&exe);
     }
@@ -153,11 +153,11 @@ mod tests {
         let folder = install("bundle", |marker| std::fs::write(marker, "").unwrap());
         let exe = folder.join("DesignCraft.app/Contents/MacOS");
         std::fs::create_dir_all(&exe).unwrap();
-        assert_eq!(config_dir_with("macos", environment, Some(&exe)), Some(folder.join("DesignCraftData")));
+        assert_eq!(config_dir_with("macos", environment, Some(&exe)), Some(folder.join("TzuraData")));
         // a marker dropped inside the bundle is not looked at
         std::fs::remove_file(folder.join(PORTABLE_MARKER)).unwrap();
         std::fs::write(exe.join(PORTABLE_MARKER), "").unwrap();
-        assert_eq!(config_dir_with("macos", environment, Some(&exe)), Some("/user/Library/Application Support/DesignCraft".into()));
+        assert_eq!(config_dir_with("macos", environment, Some(&exe)), Some("/user/Library/Application Support/Tzura".into()));
         let _ = std::fs::remove_dir_all(&folder);
     }
 
@@ -166,7 +166,7 @@ mod tests {
         let plain = install("plain", |_| {});
         let folder = install("marker-folder", |marker| std::fs::create_dir(marker).unwrap());
         for exe in [&plain, &folder] {
-            assert_eq!(config_dir_with("windows", environment, Some(exe)), Some("/roaming/DesignCraft".into()));
+            assert_eq!(config_dir_with("windows", environment, Some(exe)), Some("/roaming/Tzura".into()));
             assert_eq!(root_with(environment, Some(exe)), None);
         }
         let _ = std::fs::remove_dir_all(&plain);
@@ -180,7 +180,7 @@ mod tests {
     fn a_portable_install_that_cannot_write_its_data_uses_the_platform_paths() {
         use std::os::unix::fs::PermissionsExt;
         let set_mode = |dir: &Path, mode| std::fs::set_permissions(dir, std::fs::Permissions::from_mode(mode)).unwrap();
-        // DesignCraftData cannot be created
+        // TzuraData cannot be created
         let exe = install("read-only", |marker| std::fs::write(marker, "").unwrap());
         set_mode(&exe, 0o555);
         if std::fs::write(exe.join("root"), "").is_ok() {
@@ -189,15 +189,15 @@ mod tests {
             let _ = std::fs::remove_dir_all(&exe);
             return;
         }
-        assert_eq!(config_dir_with("windows", environment, Some(&exe)), Some("/roaming/DesignCraft".into()));
+        assert_eq!(config_dir_with("windows", environment, Some(&exe)), Some("/roaming/Tzura".into()));
         assert_eq!(root_with(environment, Some(&exe)), None);
-        assert_eq!(unwritable_portable_dir_with(environment, Some(&exe)), Some(exe.join("DesignCraftData")));
+        assert_eq!(unwritable_portable_dir_with(environment, Some(&exe)), Some(exe.join("TzuraData")));
         set_mode(&exe, 0o755);
-        // DesignCraftData is there, but nothing can be written in it
+        // TzuraData is there, but nothing can be written in it
         let data = exe.join(PORTABLE_DATA_DIR);
         std::fs::create_dir(&data).unwrap();
         set_mode(&data, 0o555);
-        assert_eq!(config_dir_with("windows", environment, Some(&exe)), Some("/roaming/DesignCraft".into()));
+        assert_eq!(config_dir_with("windows", environment, Some(&exe)), Some("/roaming/Tzura".into()));
         assert_eq!(unwritable_portable_dir_with(environment, Some(&exe)), Some(data.clone()));
         // the override still wins, so there is nothing to warn about
         assert_eq!(
@@ -222,8 +222,8 @@ mod tests {
 
     #[test]
     fn unset_override_preserves_existing_platform_paths() {
-        assert_eq!(config_dir_with("macos", environment, None), Some("/user/Library/Application Support/DesignCraft".into()));
-        assert_eq!(config_dir_with("windows", environment, None), Some("/roaming/DesignCraft".into()));
+        assert_eq!(config_dir_with("macos", environment, None), Some("/user/Library/Application Support/Tzura".into()));
+        assert_eq!(config_dir_with("windows", environment, None), Some("/roaming/Tzura".into()));
         assert_eq!(config_dir_with("linux", environment, None), Some("/xdg-config/designcraft".into()));
         assert_eq!(
             config_dir_with("linux", |key| if key == "HOME" { environment(key) } else { None }, None),
