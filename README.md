@@ -67,9 +67,9 @@ The egui frontend requires Rust 1.95 or newer (including its shared `craft-ui` c
 cargo run --release -p designcraft                         # desktop app (start screen)
 cargo run --release -p designcraft -- --sample             # open the sample magazine
 cargo run --release -p designcraft -- --sample --control 7979   # + JSON control channel
-cargo run --release -p Tzura-cli -- run --sample --all-pages out/       # headless: render every page to PNG
-cargo run --release -p Tzura-cli -- commands         # list every command
-cargo run --release -p Tzura-cli -- script --help    # command script syntax (docs/agents.md)
+cargo run --release -p designcraft-cli -- run --sample --all-pages out/       # headless: render every page to PNG
+cargo run --release -p designcraft-cli -- commands         # list every command
+cargo run --release -p designcraft-cli -- script --help    # command script syntax (docs/agents.md)
 cargo xtask ci                                             # fmt, clippy, tests, assets, layering, wasm
 ```
 
@@ -207,7 +207,7 @@ egui frontend is a separate crate, so the UI can be swapped without touching the
 | L4 | `tools` (pointer events → commands + overlays) |
 | L5 | `engine` (session, history, command registry) |
 | L6 | `ui-egui` (publishing UI, control channel) · `mcp` |
-| L7 | `apps/designcraft`, `apps/Tzura-cli`, `apps/designcraft-web` |
+| L7 | `apps/designcraft`, `apps/designcraft-cli`, `apps/designcraft-web` |
 
 - **Status and milestones:** [ROADMAP.md](ROADMAP.md) (stage: pre-alpha); feature assessment: [`docs/target-app-parity.md`](docs/target-app-parity.md); known gaps: [`docs/gaps.md`](docs/gaps.md)
 - **Contributor and agent rules** (clean-room, asset policy, quality gates): [`AGENTS.md`](AGENTS.md)
