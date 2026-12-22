@@ -1,7 +1,7 @@
-//! Headless DesignCraft (`designcraft-cli`). [`run`] is the whole program, so it can be tested in-process as well as
-//! through the binary; `designcraft-cli --help` lists the subcommands. The conventions are RFC-0018's: exit 0, 1 (a
+//! Headless Tzura (`Tzura-cli`). [`run`] is the whole program, so it can be tested in-process as well as
+//! through the binary; `Tzura-cli --help` lists the subcommands. The conventions are RFC-0018's: exit 0, 1 (a
 //! command failed) or 2 (a usage error), results on stdout, `error: <message>` on stderr. The synthetic stress
-//! document of `designcraft-cli perf` ([`stress`]) is shared with the PDF export benchmark (`examples/pdf_export.rs`).
+//! document of `Tzura-cli perf` ([`stress`]) is shared with the PDF export benchmark (`examples/pdf_export.rs`).
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 pub mod stress;
@@ -25,7 +25,7 @@ pub(crate) struct Io<'a> {
 }
 
 /// Writes a line of results; fails with [`CliError::Stdout`], which `run` turns into a quiet end for a closed pipe
-/// (`designcraft-cli commands | head`) and a message for any other error.
+/// (`Tzura-cli commands | head`) and a message for any other error.
 macro_rules! outln {
     ($io:expr, $($arg:tt)*) => {
         writeln!($io.out, $($arg)*).map_err($crate::error::CliError::Stdout)?
@@ -57,7 +57,7 @@ where
         let arg = arg.to_string_lossy();
         arg == "--launch-profile" || arg == "--profile-root" || arg.starts_with("--launch-profile=") || arg.starts_with("--profile-root=")
     }) {
-        let _ = writeln!(err, "error: nightly-v1 is supported only by the DesignCraft desktop launcher protocol");
+        let _ = writeln!(err, "error: nightly-v1 is supported only by the Tzura desktop launcher protocol");
         return 2;
     }
     // Help and the version (`help`, `-h`, `<subcommand> --help`, `-V`) come back as errors too.
