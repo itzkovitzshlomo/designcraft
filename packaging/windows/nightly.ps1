@@ -15,9 +15,9 @@ function Get-NightlyArchiveSpec([string] $Version, [string] $Arch) {
   if ($Arch -ne 'x64') { throw 'nightly-v1 supports only Windows x86_64' }
   if (-not $Version -or $Version -cnotmatch '^\d+\.\d+\.\d+-nightly\.\d{8}\.\d+\.\d+\.g[0-9a-f]{12}\z') { throw 'invalid nightly artifact version' }
   return @{
-    Archive = "designcraft-$Version-windows-x86_64-nightly.zip"
-    UnsignedArchive = "designcraft-$Version-windows-x86_64-nightly.unsigned.zip"
-    Executables = @('designcraft.exe')
+    Archive = "tzura-$Version-windows-x86_64-nightly.zip"
+    UnsignedArchive = "tzura-$Version-windows-x86_64-nightly.unsigned.zip"
+    Executables = @('Tzura.exe')
     Channel = 'nightly-v1'
     AppId = 'ai.storyteller.designcraft.nightly-v1'
   }
@@ -45,12 +45,12 @@ function Get-NightlySourceState([string] $RepositoryRoot) {
 }
 
 function Assert-NightlyFlavor([string] $ProductName, [string] $VersionOutput, [string] $ExpectedVersion) {
-  if ($ProductName -ne 'DesignCraft Nightly' -or $VersionOutput -cne "DesignCraft $ExpectedVersion (nightly-v1)") {
+  if ($ProductName -ne 'Tzura Nightly' -or $VersionOutput -cne "צורה $ExpectedVersion (nightly-v1)") {
     throw 'the executable is not the compiled nightly-v1 flavor'
   }
 }
 
-# DesignCraft has no LICENSE or ATTRIBUTION.md of its own, so the required notices are the readme,
+# Tzura has no LICENSE or ATTRIBUTION.md of its own, so the required notices are the readme,
 # the two licences and NOTICE; LICENSE/COPYRIGHT/ATTRIBUTION.md are copied when a checkout has one.
 function Copy-NightlyNotices([string] $RepositoryRoot, [string] $FontRepository, [string] $Destination) {
   foreach ($name in 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE') {
@@ -115,14 +115,14 @@ $VersionInfo = (Get-Item -LiteralPath $Exe).VersionInfo
 $ProductName = $VersionInfo.ProductName
 if ($VersionInfo.ProductVersion -cne $Version) { throw 'nightly PE ProductVersion differs from the feed identity' }
 # Check the embedded build flavor before invoking even the side-effect-free version query.
-if ($ProductName -ne 'DesignCraft Nightly') { throw 'nightly executable is missing the embedded build flavor' }
+if ($ProductName -ne 'Tzura Nightly') { throw 'nightly executable is missing the embedded build flavor' }
 $VersionOutput = (& $Exe --version | Out-String).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'nightly --version query failed' }
 Assert-NightlyFlavor $ProductName $VersionOutput $Version
 $Stage = Join-Path $TargetDir 'windows-package\nightly-v1-x86_64'
 if (Test-Path -LiteralPath $Stage) { Remove-Item -LiteralPath $Stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $Stage | Out-Null
-Copy-Item -LiteralPath $Exe -Destination (Join-Path $Stage 'designcraft.exe')
+Copy-Item -LiteralPath $Exe -Destination (Join-Path $Stage 'Tzura.exe')
 # Signing happens only in the separate trusted step, using sign.ps1 -Required.
 # The intermediate's filename cannot satisfy the feed-ready archive contract.
 Copy-NightlyNotices $Root $env:CRAFT_FONTS_DIR $Stage
@@ -136,7 +136,7 @@ Compress-Archive -Path (Join-Path $Stage '*') -DestinationPath $Zip
 $Archive = [System.IO.Compression.ZipFile]::OpenRead($Zip)
 try {
   $Names = @($Archive.Entries | ForEach-Object { $_.FullName })
-  if ('designcraft.exe' -notin $Names -or 'designcraft-cli.exe' -in $Names -or 'portable.txt' -in $Names) {
+  if ('Tzura.exe' -notin $Names -or 'designcraft-cli.exe' -in $Names -or 'portable.txt' -in $Names) {
     throw 'nightly ZIP payload violates the GUI-only profile contract'
   }
 } finally { $Archive.Dispose() }
