@@ -55,4 +55,4 @@ mod tests {
             assert_eq!(all()[k], get(k).unwrap());
         }
     }
-}}
+}
