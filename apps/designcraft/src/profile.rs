@@ -90,7 +90,7 @@ mod tests {
         let exe = install("portable", |marker| std::fs::write(marker, "").unwrap());
         assert_eq!(
             recovery_dir_with(root_with(environment, Some(&exe)), || Some("/user/recovery".into())),
-            Some(exe.join("DesignCraftData/Recovery"))
+            Some(exe.join("TzuraData/Recovery"))
         );
         let _ = std::fs::remove_dir_all(&exe);
     }
