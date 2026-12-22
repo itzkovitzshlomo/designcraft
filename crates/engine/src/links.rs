@@ -1,19 +1,19 @@
-//! ArtCraft community and project links (Help menu, About, start screen, CLI, MCP).
+//! Tzura project and support links (Help menu, About, start screen, CLI, MCP).
 
 use serde_json::{Value, json};
 
 /// The app's slug on getartcraft.com and GitHub.
-pub const APP: &str = "designcraft";
-/// The ArtCraft community Discord.
-pub const DISCORD: &str = "https://discord.gg/artcraft";
-/// The ArtCraft website.
-pub const WEBSITE: &str = "https://getartcraft.com";
-/// DesignCraft's page on the ArtCraft website.
-pub const APP_PAGE: &str = "https://getartcraft.com/apps/designcraft";
-/// DesignCraft's source repository.
-pub const GITHUB: &str = "https://github.com/storytold/designcraft";
+pub const APP: &str = "tzura";
+/// Project entry point used by the legacy community button; now points to the Tzura repository.
+pub const DISCORD: &str = "https://github.com/itzkovitzshlomo/CHOTAM-2.0";
+/// Tzura project home until a dedicated website exists.
+pub const WEBSITE: &str = "https://github.com/itzkovitzshlomo/CHOTAM-2.0";
+/// Tzura project page.
+pub const APP_PAGE: &str = "https://github.com/itzkovitzshlomo/CHOTAM-2.0";
+/// Tzura source repository.
+pub const GITHUB: &str = "https://github.com/itzkovitzshlomo/CHOTAM-2.0";
 /// Where to report bugs and request features.
-pub const ISSUES: &str = "https://github.com/storytold/designcraft/issues";
+pub const ISSUES: &str = "https://github.com/itzkovitzshlomo/CHOTAM-2.0/issues";
 
 /// All links as JSON (the `app.links` command).
 pub fn all() -> Value {
