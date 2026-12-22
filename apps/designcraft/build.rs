@@ -78,8 +78,7 @@ fn main() {
     // One compile-time identity for `--version`, About and the session record.
     println!("cargo:rustc-env=DESIGNCRAFT_BUILT_VERSION={built_version}");
 
-    println!("cargo:rerun-if-changed=../../assets/app-icon/designcraft.ico");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/designcraft-nightly.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/tzura.ico");
     println!("cargo:rerun-if-env-changed=DESIGNCRAFT_REQUIRE_WINRES");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
