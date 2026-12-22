@@ -1,4 +1,4 @@
-//! Where DesignCraft keeps its settings: the platform's settings folder, `DESIGNCRAFT_CONFIG_DIR`,
+//! Where Tzura keeps its settings: the platform's settings folder, the legacy `DESIGNCRAFT_CONFIG_DIR` override,
 //! or a portable install's data folder. The desktop app keeps its preferences there, and
 //! `designcraft-cli mcp` reads the agent settings and the open window's connection file from the
 //! same folder, so both must agree on it. A Nightly profile replaces the folder in the desktop app
@@ -25,7 +25,7 @@ pub fn root() -> Option<OsString> {
 }
 
 /// The data folder of a portable install that could not be used because it is not writable, for
-/// the start-up warning. None when `DESIGNCRAFT_CONFIG_DIR` is set: the portable folder is not
+/// the start-up warning. None when the legacy `DESIGNCRAFT_CONFIG_DIR` is set: the portable folder is not
 /// wanted then.
 pub fn unwritable_portable_dir() -> Option<PathBuf> {
     unwritable_portable_dir_with(|key| std::env::var_os(key), executable_dir().as_deref())
@@ -55,7 +55,7 @@ fn config_dir_with(os: &str, env: impl Fn(&str) -> Option<OsString>, exe_dir: Op
 }
 
 /// The folder that holds settings and recovery data instead of the user's profile:
-/// `DESIGNCRAFT_CONFIG_DIR` (empty: none at all), else a portable install's data folder.
+/// the legacy `DESIGNCRAFT_CONFIG_DIR` override (empty: none at all), else a portable install's data folder.
 pub fn root_with(env: impl Fn(&str) -> Option<OsString>, exe_dir: Option<&Path>) -> Option<OsString> {
     env("DESIGNCRAFT_CONFIG_DIR").or_else(|| exe_dir.and_then(portable_dir).map(PathBuf::into_os_string))
 }
