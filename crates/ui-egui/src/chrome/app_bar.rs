@@ -115,7 +115,7 @@ mod framework {
                     if gx >= 15.0 && gx < 17.0 && gy >= 8.0 && gy < 25.0 {
                         pixel = brass;
                     }
-                    if [12.0, 16.0, 20.0].iter().any(|line| (gy - line).abs() < 0.55)
+                    if [12.0, 16.0, 20.0].iter().any(|line| (gy - *line).abs() < 0.55)
                         && ((gx >= 9.0 && gx < 14.0) || (gx >= 18.0 && gx < 23.0))
                     {
                         pixel = rule;
