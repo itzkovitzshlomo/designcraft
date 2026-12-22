@@ -67,9 +67,9 @@ The egui frontend requires Rust 1.95 or newer (including its shared `craft-ui` c
 cargo run --release -p designcraft                         # desktop app (start screen)
 cargo run --release -p designcraft -- --sample             # open the sample magazine
 cargo run --release -p designcraft -- --sample --control 7979   # + JSON control channel
-cargo run --release -p designcraft-cli -- run --sample --all-pages out/       # headless: render every page to PNG
-cargo run --release -p designcraft-cli -- commands         # list every command
-cargo run --release -p designcraft-cli -- script --help    # command script syntax (docs/agents.md)
+cargo run --release -p Tzura-cli -- run --sample --all-pages out/       # headless: render every page to PNG
+cargo run --release -p Tzura-cli -- commands         # list every command
+cargo run --release -p Tzura-cli -- script --help    # command script syntax (docs/agents.md)
 cargo xtask ci                                             # fmt, clippy, tests, assets, layering, wasm
 ```
 
@@ -92,14 +92,14 @@ To drive a running app, send JSON lines to `127.0.0.1:7979`. The protocol is des
 
 ### Logs
 
-The desktop app writes its `log` records to standard error and to `logs/designcraft.log` in the
-settings directory, beside `ui.json` and `prefs.json` (Linux `~/.config/designcraft/logs/`, or
+The desktop app writes its `log` records to standard error and to `logs/tzura.log` in the
+settings directory, beside `ui.json` and `prefs.json` (Linux `~/.config/tzura/logs/`, or
 `$XDG_CONFIG_HOME/tzura/logs/`; macOS `~/Library/Application Support/Tzura/logs/`;
 Windows `%APPDATA%\Tzura\logs\`). A start launched from a desktop menu or the Dock has no
 terminal, so this file is what to attach to a bug report: the graphics adapters found and the
 one drawing, why the app stopped (also when its window never opened), the crash guard's panic
-report and a failed crash-recovery save land there. Each launch moves the previous log to `designcraft.1.log`
-(and that one to `designcraft.2.log`), so the log of a run that crashed survives the next start.
+report and a failed crash-recovery save land there. Each launch moves the previous log to `tzura.1.log`
+(and that one to `tzura.2.log`), so the log of a run that crashed survives the next start.
 The file stops growing at 16 MiB. `--version` writes no file.
 
 | Variable | Effect |
@@ -156,7 +156,7 @@ and `apps/designcraft/src/gpu/backend.rs` (the backend).
 - **If the window fails on its adapter while starting up** (an error from wgpu, such as a lost
   device, or a panic inside wgpu, egui-wgpu or naga during the first frames), the app starts
   again without that adapter and tries the next one, telling which in the status bar; the run that
-  failed keeps its log as `designcraft.1.log`. When no adapter of the start's backends is left, it
+  failed keeps its log as `tzura.1.log`. When no adapter of the start's backends is left, it
   starts again with the next backend. Software renderers (WARP, llvmpipe) come last: they are
   passed over while another backend is left to try, and allowed once no graphics processor could
   show the window. On Unix the new app replaces the process (an AppImage stays mounted); on
@@ -207,7 +207,7 @@ egui frontend is a separate crate, so the UI can be swapped without touching the
 | L4 | `tools` (pointer events → commands + overlays) |
 | L5 | `engine` (session, history, command registry) |
 | L6 | `ui-egui` (publishing UI, control channel) · `mcp` |
-| L7 | `apps/designcraft`, `apps/designcraft-cli`, `apps/designcraft-web` |
+| L7 | `apps/designcraft`, `apps/Tzura-cli`, `apps/designcraft-web` |
 
 - **Status and milestones:** [ROADMAP.md](ROADMAP.md) (stage: pre-alpha); feature assessment: [`docs/target-app-parity.md`](docs/target-app-parity.md); known gaps: [`docs/gaps.md`](docs/gaps.md)
 - **Contributor and agent rules** (clean-room, asset policy, quality gates): [`AGENTS.md`](AGENTS.md)
@@ -240,9 +240,5 @@ ArtCraft Team and are not covered by this license. They may be used only unmodif
 part of this repository and DesignCraft, under [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
 Forks and modified versions must remove them.
 
-<br>
 
-<p align="center">
-  <a href="https://getartcraft.com/"><img alt="ArtCraft" src="docs/brand/artcraft-mark.svg" width="28"></a><br>
-  <sub>Made by the <a href="https://getartcraft.com/">ArtCraft</a> team and community.</sub>
-</p>
+<p align="center"><sub>Tzura · Professional Hebrew book typesetting</sub></p>
