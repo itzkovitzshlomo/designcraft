@@ -64,6 +64,9 @@
         <RegistryValue Root="HKMU" Key="Software\Classes\Applications\Tzura.exe\SupportedTypes" Name=".designcraft" Value="" Type="string" />
         <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\Tzura.exe" Value="[#DesigncraftExe]" Type="string" />
       <RegistryValue Root="HKMU" Key="Software\Tzura" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+      <!-- Legacy aliases let the Tzura MSI find and upgrade installations made by the old DesignCraft preview. -->
+      <RegistryValue Root="HKMU" Key="Software\DesignCraft" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+      <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\designcraft.exe" Value="[#DesigncraftExe]" Type="string" />
       </Component>
 
       <Component Id="DesigncraftCli">
