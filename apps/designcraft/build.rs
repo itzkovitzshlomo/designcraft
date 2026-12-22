@@ -88,7 +88,7 @@ fn main() {
         .set("ProductName", if nightly { "צורה — גרסת בדיקה" } else { "צורה" })
         .set("FileDescription", if nightly { "תוכנת עימוד ספרים — צורה (גרסת בדיקה)" } else { "תוכנת עימוד ספרים — צורה" })
         .set("CompanyName", "Tzura")
-        .set("LegalCopyright", "Copyright (c) the CHOTAM authors. Based on DesignCraft; MIT OR Apache-2.0.")
+        .set("LegalCopyright", "Copyright (c) the Tzura contributors. Based on DesignCraft; MIT OR Apache-2.0.")
         .set("OriginalFilename", "Tzura.exe")
         .set("InternalName", "tzura");
     if nightly {
