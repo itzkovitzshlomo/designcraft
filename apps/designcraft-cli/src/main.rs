@@ -1,4 +1,4 @@
-//! `designcraft-cli`: headless DesignCraft. Thin wiring over [`designcraft_cli::run`].
+//! `Tzura-cli`: headless Tzura. Thin wiring over [`designcraft_cli::run`].
 
 use std::process::ExitCode;
 
