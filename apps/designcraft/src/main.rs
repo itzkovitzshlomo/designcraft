@@ -313,19 +313,9 @@ fn agent_scope(folders: &craft_control::agents::AgentFolders) -> Result<designcr
     Ok(designcraft_ui_egui::control::AgentScope { folders: designcraft_mcp::agents::folders_answer(Some(&roots)), roots })
 }
 
-/// The window, Dock, taskbar and Alt-Tab icon. macOS gets Apple's icon grid (transparent margin);
-/// elsewhere the full tile. Regenerate with `packaging/icons.sh`.
+/// The window, taskbar and Alt-Tab icon, shared with the Tzura title-bar mark.
 fn app_icon() -> Option<egui::IconData> {
-    // The Nightly keeps the artwork on its deeper field, so a dock or window list shows the channel.
-    #[cfg(target_os = "macos")]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/designcraft-macos-512.png");
-    #[cfg(not(target_os = "macos"))]
-    let png: &[u8] = if designcraft_ui_egui::channel::is_nightly() {
-        include_bytes!("../../../assets/app-icon/designcraft-nightly.png")
-    } else {
-        include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.designcraft.png")
-    };
-    eframe::icon_data::from_png_bytes(png).map_err(|e| log::warn!("app icon: {e}")).ok()
+    Some(designcraft_ui_egui::chrome::app_icon_data())
 }
 
 /// The control port from `--control <port>` or `DESIGNCRAFT_CONTROL_PORT` (`source`); a value that
