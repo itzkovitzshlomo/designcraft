@@ -99,6 +99,6 @@ fn main() {
         if std::env::var_os("DESIGNCRAFT_REQUIRE_WINRES").is_some() {
             die(&format!("embedding Windows resources failed: {e}"));
         }
-        println!("cargo:warning=designcraft.exe built without icon/version resources: {e}");
+        println!("cargo:warning=Tzura.exe built without icon/version resources: {e}");
     }
 }
