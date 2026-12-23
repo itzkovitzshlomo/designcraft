@@ -208,6 +208,7 @@ pub(crate) fn chotam_panel_visible(panel: &str) -> bool {
             | "character"
             | "paragraphStyles"
             | "characterStyles"
+            | "objectStyles"
             | "typography"
             | "glyphs"
             | "specialCharacters"
@@ -493,7 +494,7 @@ mod chotam_surface_tests {
     fn only_book_typesetting_panels_are_exposed() {
         let visible = [
             "properties", "pages", "layers", "paragraph", "character",
-            "paragraphStyles", "characterStyles", "typography", "glyphs",
+            "paragraphStyles", "characterStyles", "objectStyles", "typography", "glyphs",
             "specialCharacters", "story", "storyEditor", "stroke", "swatches",
             "color", "align", "textWrap", "table", "tabs", "preflight", "effects", "book",
         ];
