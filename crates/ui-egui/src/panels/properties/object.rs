@@ -1316,11 +1316,6 @@ pub(super) mod framework {
             arrange_menu(app, ui, &arrange);
             ui.add_space(4.0);
             let b = block(ui, h);
-            if action(ui, sub(b, 0.0, 0.0, full, h), "placeholder", &tr("Fill with Placeholder Text")).clicked() {
-                let _ = app.run("type.fillWithPlaceholder", json!({}));
-            }
-            ui.add_space(4.0);
-            let b = block(ui, h);
             if action(ui, sub(b, 0.0, 0.0, full, h), "story-editor", &tr("Edit in Story Editor")).clicked() {
                 let _ = app.run("app.storyEditor", json!({}));
             }
