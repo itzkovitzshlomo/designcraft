@@ -864,6 +864,16 @@ mod framework_tests {
     }
 
     #[test]
+    fn text_quick_actions_keep_story_editor_without_placeholder_filler() {
+        let mut app = document();
+        let (_, story) = text_frame(&mut app, "Book text");
+        select_text(&mut app, story, 4);
+        let h = open(app, properties);
+        assert!(has(&h, Role::Button, "Story Editor"));
+        assert!(!has(&h, Role::Button, "Fill with Placeholder Text"));
+    }
+
+    #[test]
     fn the_text_frame_columns_field_sets_the_columns() {
         let mut app = document();
         let (id, story) = text_frame(&mut app, "Columns");
