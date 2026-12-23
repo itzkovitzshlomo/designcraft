@@ -94,30 +94,38 @@ fn chotam_item_visible(menu: &str, id: &str, params: &Value) -> bool {
         return matches!(name, "Book" | "Typography" | "Printing and Proofing");
     }
 
-    // Digital-publishing, interactive-media and presentation-only features not part of CHOTAM's
-    // book-typesetting workflow.
+    // Tzura is a book-composition application, not a general-purpose design suite.
+    // These commands are intentionally absent from both menus and Quick Apply.
     if matches!(
         id,
-        "app.exportEpub" | "app.exportFixedEpub" | "app.exportHtml" | "app.exportPptx"
+        "app.menus"
+            | "app.exportEpub" | "app.exportFixedEpub" | "app.exportHtml" | "app.exportPptx"
             | "app.exportXml" | "app.exportInteractivePdf" | "app.printBooklet"
             | "app.exportBatch" | "app.exportPng" | "app.exportImages"
-            | "app.openPackageFolder" | "app.packageDialog" | "app.saveCopyDialog" | "app.menus" | "app.exportIdml" | "app.exportInCopy"
-            | "app.qrCode" | "app.contactSheetDialog" | "snippet.export" | "layout.adjust"
-            | "app.placeAndLink" | "app.alternateLayoutOptions" | "layout.createAlternate"
-            | "object.caption" | "object.clippingPath" | "object.clippingPathOptions"
-            | "flex.add" | "flex.convert" | "flex.remove" | "object.pathfinder"
-            | "object.dropShadow" | "object.innerShadow" | "object.outerGlow"
-            | "object.innerGlow" | "object.bevel" | "object.satin"
+            | "app.openPackageFolder" | "app.packageDialog" | "app.saveCopyDialog"
+            | "app.exportIdml" | "app.exportInCopy" | "app.qrCode" | "app.contactSheetDialog"
+            | "snippet.export" | "layout.adjust" | "app.placeAndLink" | "app.alternateLayoutOptions"
+            | "layout.createAlternate" | "object.caption" | "object.clippingPath"
+            | "object.clippingPathOptions" | "flex.add" | "flex.convert" | "flex.remove"
+            | "object.pathfinder" | "object.dropShadow" | "object.innerShadow"
+            | "object.outerGlow" | "object.innerGlow" | "object.bevel" | "object.satin"
             | "object.feather" | "object.directionalFeather" | "effects.dialog"
             | "type.tateChuYoko" | "app.rubyDialog" | "type.kenten" | "type.warichu"
             | "math.insert" | "changes.track" | "changes.acceptAll" | "changes.rejectAll"
             | "note.new" | "note.convertFromText" | "note.previous" | "note.next" | "endnote.insert"
-            | "type.pathOptions" | "app.flattener" | "view.flattenerPreview" | "view.togglePresentation" | "edit.transparencyBlendSpace" | "app.colorSettings" | "app.palette" | "app.keyboardShortcuts"
+            | "type.pathOptions" | "app.flattener" | "view.flattenerPreview"
+            | "view.togglePresentation" | "edit.transparencyBlendSpace" | "app.colorSettings"
+            | "app.palette" | "app.keyboardShortcuts"
     ) {
         return false;
     }
 
-    if matches!(id, "window.newWorkspace" | "window.deleteWorkspace" | "window.workspace.new" | "window.workspace.delete") {
+    // User-defined workspaces and the workspace editor are deliberately not exposed.
+    if matches!(
+        id,
+        "window.newWorkspace" | "window.deleteWorkspace"
+            | "window.workspace.new" | "window.workspace.delete"
+    ) {
         return false;
     }
 
@@ -125,7 +133,7 @@ fn chotam_item_visible(menu: &str, id: &str, params: &Value) -> bool {
         return false;
     }
 
-    // Remove non-print proof simulations; retain real print separations and preflight tools.
+    // Keep only print-relevant proof setups; paper simulation is not part of book prepress.
     if id == "view.proofSetup" {
         let target = params.get("target").and_then(Value::as_str).unwrap_or("");
         if !target.is_empty() {
