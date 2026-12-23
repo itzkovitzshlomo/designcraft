@@ -577,7 +577,7 @@ impl Default for UiState {
             dock_expanded: true,
             icon_groups: None,
             units: Unit::Picas,
-            workspace: "Essentials".into(),
+            workspace: "Book".into(),
             custom_workspaces: Vec::new(),
             recent_new_documents: Vec::new(),
             last_save_folder: None,
