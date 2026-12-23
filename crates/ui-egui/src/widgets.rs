@@ -407,17 +407,20 @@ pub fn dropdown(ui: &mut Ui, text: &str, width: f32) -> Response {
 /// Paint a labelled combo with hover, border and chevron, clip its text, and expose a `ComboBox` role named by the visible text.
 pub fn dropdown_h(ui: &mut Ui, text: &str, width: f32, h: f32) -> Response {
     let t = Tokens::get(ui.ctx());
-    let (r, resp) = ui.allocate_exact_size(vec2(width, h), Sense::click());
+    let enabled = ui.is_enabled();
+    let (r, resp) = ui.allocate_exact_size(vec2(width, h), if enabled { Sense::click() } else { Sense::hover() });
     let p = ui.painter();
-    p.rect_filled(r, 0.0, if resp.hovered() { t.hover } else { t.input });
-    p.rect_stroke(r, 0.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+    let fill = if !enabled { t.panel_darker } else if resp.hovered() { t.hover } else { t.input };
+    let ink = if enabled { t.text } else { t.text_disabled };
+    p.rect_filled(r, t.radius, fill);
+    p.rect_stroke(r, t.radius, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
     let seg = Rect::from_min_max(pos2(r.max.x - SEG_W, r.min.y), r.max);
     p.line_segment([seg.left_top(), seg.left_bottom()], Stroke::new(1.0, t.field_border));
-    chevron_down(p, seg.center(), t.icon);
+    chevron_down(p, seg.center(), if enabled { t.icon } else { t.text_disabled });
     let clip = Rect::from_min_max(r.min, pos2(seg.min.x - 2.0, r.max.y));
-    p.with_clip_rect(clip).text(pos2(r.min.x + 7.0, r.center().y), egui::Align2::LEFT_CENTER, text, label_font(), t.text);
+    p.with_clip_rect(clip).text(pos2(r.min.x + 8.0, r.center().y), egui::Align2::LEFT_CENTER, text, label_font(), ink);
     // A painted, clickable box is otherwise an unidentified input; it opens a choice list.
-    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, ui.is_enabled(), text));
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, enabled, text));
     resp
 }
 
@@ -429,13 +432,17 @@ pub fn full_width(ui: &Ui) -> f32 {
 /// `•••` more-options, right-aligned on its own row at the bottom of a section.
 pub fn more_options(ui: &mut Ui, language: &str) -> Response {
     let t = Tokens::get(ui.ctx());
-    let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 14.0), Sense::hover());
-    let r = Rect::from_min_max(pos2(row.max.x - 26.0, row.min.y), pos2(row.max.x - 4.0, row.max.y));
-    let resp = ui.interact(r, ui.scope_id().with(("more", row.min.y as i32)), Sense::click());
+    // Keep the visual ellipsis compact, but give it a more forgiving hit target.
+    let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), 18.0), Sense::hover());
+    let r = Rect::from_min_max(pos2(row.max.x - 30.0, row.min.y), pos2(row.max.x - 2.0, row.max.y));
+    let resp = ui.interact(r, ui.scope_id().with(("more", row.min.y as i32)), if ui.is_enabled() { Sense::click() } else { Sense::hover() });
     let label = crate::i18n::tr(language, "More Options");
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), label));
+    if resp.hovered() && ui.is_enabled() {
+        ui.painter().rect_filled(r.shrink(1.0), t.radius, t.hover);
+    }
     for i in 0..3 {
-        ui.painter().circle_filled(pos2(r.min.x + 4.0 + i as f32 * 7.0, r.center().y), 1.9, if resp.hovered() { t.text_strong } else { t.icon });
+        ui.painter().circle_filled(pos2(r.min.x + 5.0 + i as f32 * 7.0, r.center().y), 1.8, if resp.hovered() { t.text_strong } else { t.icon });
     }
     resp.on_hover_ui(|ui| {
         crate::rtl::label(ui, crate::i18n::tr(language, "More Options"));
