@@ -716,7 +716,7 @@ pub(super) mod framework {
         let tv = app.session.execute("transform.info", &json!({})).ok();
         let target = object_edit_target(app);
         let tv_get = |k: &str| tv.as_ref().and_then(|v| v[k].as_f64());
-        ui.add_space(4.0);
+        ui.add_space(ROW_GAP);
         let b = block(ui, 2.0 * FIELD_H + 4.0);
         let mut set = serde_json::Map::new();
         for (row, cells) in ANGLE_ROWS.into_iter().enumerate() {
@@ -1303,16 +1303,22 @@ pub(super) mod framework {
     }
 
     pub(super) fn quick_actions_object(app: &mut DesignApp, ui: &mut Ui, i: &SelInfo) {
+        // Keep every Properties quick-action row on the same measured grid. The 8 pt
+        // inter-button gutter is wide enough to separate adjacent hit targets without
+        // wasting the narrow docked panel's usable width.
+        const ACTION_GAP: f32 = 8.0;
+        const ROW_GAP: f32 = 6.0;
+
         let lang = app.ui.language.clone();
         let tr = |s: &'static str| crate::i18n::tr(&lang, s).to_owned();
         let full = full_width(ui);
-        let half = (full - 10.0) / 2.0;
+        let half = (full - ACTION_GAP) / 2.0;
         let h = widgets::BUTTON_H;
         if i.is_text {
             let b = block(ui, h);
             let convert = action(ui, sub(b, 0.0, 0.0, half, h), "convert-shape", &tr("Convert Shape"));
             convert_shape_menu(app, ui, &convert);
-            let arrange = action(ui, sub(b, half + 10.0, 0.0, half, h), "arrange", &tr("Arrange"));
+            let arrange = action(ui, sub(b, half + ACTION_GAP, 0.0, half, h), "arrange", &tr("Arrange"));
             arrange_menu(app, ui, &arrange);
             ui.add_space(4.0);
             let b = block(ui, h);
