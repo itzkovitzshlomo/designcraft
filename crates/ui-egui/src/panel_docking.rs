@@ -116,7 +116,7 @@ const DOCK_TABS_REACH: f32 = 10_000.0;
 const DOCK_TABS_COMPACT: f32 = 200.0;
 
 fn registered(id: &str) -> bool {
-    id == CANVAS || normalize(id) == Some(id)
+    id == CANVAS || (normalize(id) == Some(id) && crate::menus::chotam_panel_visible(id))
 }
 
 /// The policy commands and the renderer apply: the canvas is protected, and a float-only panel (Type › Tabs) floats
@@ -153,7 +153,7 @@ impl Placed {
     /// The registered id of `raw` if no other place holds it yet.
     fn take(&mut self, raw: &str) -> Option<String> {
         let id = normalize(raw)?;
-        if self.0.iter().any(|p| p == id) {
+        if !crate::menus::chotam_panel_visible(id) || self.0.iter().any(|p| p == id) {
             return None;
         }
         self.0.push(id.to_string());
