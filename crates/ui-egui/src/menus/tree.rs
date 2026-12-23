@@ -107,7 +107,8 @@ fn chotam_item_visible(menu: &str, id: &str, params: &Value) -> bool {
             | "snippet.export" | "layout.adjust" | "app.placeAndLink" | "app.alternateLayoutOptions"
             | "layout.createAlternate" | "object.caption" | "object.clippingPath"
             | "object.clippingPathOptions" | "flex.add" | "flex.convert" | "flex.remove"
-            | "object.pathfinder"
+            | "object.pathfinder" | "object.exportOptions"
+            | "type.createOutlines" | "type.fillWithPlaceholder"
             | "type.tateChuYoko" | "app.rubyDialog" | "type.kenten" | "type.warichu"
             | "math.insert" | "changes.track" | "changes.acceptAll" | "changes.rejectAll"
             | "note.new" | "note.convertFromText" | "note.previous" | "note.next" | "endnote.insert"
@@ -528,8 +529,8 @@ mod chotam_surface_tests {
             "app.menus", "app.flattener", "edit.transparencyBlendSpace", "window.newWorkspace",
             "app.exportEpub", "app.exportHtml", "app.exportPptx", "app.exportIdml",
             "app.exportInteractivePdf", "app.packageDialog", "app.qrCode",
-            "object.pathfinder", "type.pathOptions",
-            "changes.track", "note.new", "endnote.insert", "view.togglePresentation",
+            "object.pathfinder", "object.exportOptions", "type.pathOptions", "type.createOutlines",
+            "type.fillWithPlaceholder", "changes.track", "note.new", "endnote.insert", "view.togglePresentation",
         ] {
             assert!(!chotam_item_visible("Edit", id, &serde_json::Value::Null), "expected {id} to be hidden");
         }
