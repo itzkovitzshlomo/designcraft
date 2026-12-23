@@ -117,7 +117,7 @@ impl Tokens {
             tool_active: hex(0x172630),
             accent: hex(0xb58a4a),
             accent_strong: hex(0x8c642e),
-            row_selected: hex(0x2d4f7c),
+            row_selected: hex(0x57452f),
             pasteboard: hex(0x232323),
             ruler: hex(0x2e2e2e),
             ruler_tick: hex(0x9a9a9a),
@@ -144,12 +144,12 @@ impl Tokens {
             Brightness::Dark => dark,
             // Measured from InDesign 2026 (plan/indesign/11-observed-ui.md §1).
             Brightness::MediumDark => Tokens {
-                app_bar: hex(0x535353),
-                panel: hex(0x535353),
-                panel_darker: hex(0x424242),
-                input: hex(0x454545),
-                input_border: hex(0x747474),
-                divider: hex(0x4b4b4b),
+                app_bar: hex(0x172b3a),
+                panel: hex(0x3b4850),
+                panel_darker: hex(0x303d45),
+                input: hex(0x303d45),
+                input_border: hex(0x64737a),
+                divider: hex(0x4a5960),
                 text: hex(0xffffff),
                 text_strong: hex(0xffffff),
                 text_dim: hex(0xb0b0b0),
@@ -681,6 +681,21 @@ mod widget_visual_tests {
 
     /// The theme gives each of egui's widget states its token fill, the token radius and the text foreground, then
     /// its own borders, with the outline-only inactive button and input fill on top.
+    #[test]
+    fn tzura_brand_palette_is_consistent_across_standard_brightness_levels() {
+        let dark = Tokens::for_brightness(Brightness::Dark);
+        let medium_dark = Tokens::for_brightness(Brightness::MediumDark);
+        let medium_light = Tokens::for_brightness(Brightness::MediumLight);
+        let light = Tokens::for_brightness(Brightness::Light);
+        for tokens in [dark, medium_dark, medium_light, light] {
+            assert_eq!(tokens.app_bar, Color32::from_rgb(0x17, 0x2b, 0x3a));
+            assert_eq!(tokens.accent, Color32::from_rgb(0xb5, 0x8a, 0x4a));
+            assert!(tokens.radius >= 3);
+        }
+        assert_eq!(light.panel, Color32::from_rgb(0xf5, 0xf3, 0xed));
+        assert_eq!(dark.panel, Color32::from_rgb(0x26, 0x36, 0x40));
+    }
+
     #[test]
     fn each_widget_state_takes_its_token_fill_radius_and_foreground() {
         for brightness in [Brightness::Dark, Brightness::Light] {
