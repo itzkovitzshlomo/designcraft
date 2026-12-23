@@ -435,6 +435,9 @@ pub struct DocSettings {
     /// Binding: Right to Left — page 1 is a left page and spreads read from right to left.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub right_to_left_binding: bool,
+    /// Default direction for the primary text story, independent of page binding.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub right_to_left_text: bool,
     pub primary_text_frame: bool,
     /// Bleed: top, bottom, inside, outside.
     pub bleed: [f64; 4],
@@ -651,6 +654,7 @@ impl Default for DocSettings {
             page_height: 792.0,
             facing_pages: true,
             right_to_left_binding: false,
+            right_to_left_text: false,
             primary_text_frame: false,
             bleed: [0.0; 4],
             slug: [0.0; 4],
