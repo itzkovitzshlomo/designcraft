@@ -49,6 +49,30 @@ impl UiState {
             let SavedWorkspace { docking, floating, docking_hidden, dock_expanded, icon_groups, .. } = workspace;
             intact &= migrate(docking, floating, docking_hidden, *dock_expanded, icon_groups.as_deref());
         }
+
+        // Older DesignCraft preferences can name workspaces and retain panels that Tzura no longer exposes.
+        // Start those sessions in the clean Book workspace instead of resurrecting an unrelated UI layout.
+        if !crate::menus::WORKSPACES.contains(&ui.workspace.as_str()) {
+            ui.workspace = "Book".into();
+            ui.docking = None;
+            ui.docking_hidden.clear();
+            ui.dock_tab = "properties".into();
+            ui.open_panel = None;
+            ui.floating.clear();
+            ui.icon_groups = None;
+            ui.dock_expanded = true;
+            intact = false;
+        } else if ui.docking.as_ref().is_some_and(|layout| !panel_docking::valid(layout)) {
+            // A saved layout may still contain panels removed from Tzura's product surface.
+            // Discard only that layout; the document and the remaining preferences stay intact.
+            ui.docking = None;
+            ui.docking_hidden.clear();
+            ui.floating.clear();
+            ui.open_panel = crate::menus::workspace_open_panel(&ui.workspace).map(str::to_owned);
+            ui.icon_groups = None;
+            ui.dock_expanded = true;
+            intact = false;
+        }
         Ok(ReadPreferences { ui, intact })
     }
 }
