@@ -489,7 +489,7 @@ pub fn all_menu_items() -> Vec<(String, String)> {
 
 #[cfg(test)]
 mod chotam_surface_tests {
-    use super::{chotam_item_visible, chotam_panel_visible};
+    use super::{chotam_item_visible, chotam_panel_visible, chotam_tool_visible};
 
     #[test]
     fn only_book_typesetting_panels_are_exposed() {
@@ -525,8 +525,30 @@ mod chotam_surface_tests {
         for name in ["Essentials", "Advanced", "Digital Publishing", "Interactive for PDF"] {
             assert!(!chotam_item_visible("Window", "window.workspace", &serde_json::json!({"name": name})));
         }
-        for id in ["app.menus", "app.flattener", "edit.transparencyBlendSpace", "window.newWorkspace"] {
+        for id in [
+            "app.menus", "app.flattener", "edit.transparencyBlendSpace", "window.newWorkspace",
+            "app.exportEpub", "app.exportHtml", "app.exportPptx", "app.exportIdml",
+            "app.exportInteractivePdf", "app.packageDialog", "app.qrCode",
+            "object.dropShadow", "object.pathfinder", "type.pathOptions",
+            "changes.track", "note.new", "endnote.insert", "view.togglePresentation",
+        ] {
             assert!(!chotam_item_visible("Edit", id, &serde_json::Value::Null), "expected {id} to be hidden");
+        }
+    }
+
+    #[test]
+    fn only_typesetting_tools_are_exposed() {
+        for tool in [
+            "selection", "directSelection", "page", "type", "rectangleFrame",
+            "ellipseFrame", "polygonFrame", "rectangle", "ellipse", "polygon", "hand", "zoom",
+        ] {
+            assert!(chotam_tool_visible(tool), "expected {tool} to remain available");
+        }
+        for tool in [
+            "pen", "pencil", "gradient", "eyedropper", "measure", "note",
+            "contentCollector", "contentPlacer", "typeOnPath", "verticalType",
+        ] {
+            assert!(!chotam_tool_visible(tool), "expected {tool} to be removed");
         }
     }
 }
