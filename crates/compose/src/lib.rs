@@ -8643,3 +8643,59 @@ mod column_allocation_safety_tests {
         check(designcraft_doc::ColumnsKind::FixedWidth);
     }
 }
+
+/// Column traversal is a separate document choice; automatic follows the story direction,
+/// while explicit orders override it without changing paragraph shaping.
+#[cfg(test)]
+mod text_column_order_tests {
+    use super::*;
+
+    fn frame() -> FrameSpec {
+        FrameSpec {
+            id: ItemId(1),
+            area: Rect::new(0.0, 0.0, 300.0, 100.0),
+            opts: TextFrameOptions { columns: 2, gutter: 12.0, ..Default::default() },
+            vertical: false,
+            exclusions: vec![],
+            page_name: None,
+            section_marker: None,
+            page: None,
+            parent: false,
+            grid: None,
+            left_page: false,
+            right_page: false,
+            page_rect: None,
+            outline: None,
+        }
+    }
+
+    fn first_column_x(direction: designcraft_doc::TextDirection, order: designcraft_doc::TextColumnOrder) -> f64 {
+        let frames = [frame()];
+        let (columns, _) = frame_columns_and_text(&frames, direction, order);
+        columns[0][0].x0
+    }
+
+    #[test]
+    fn automatic_order_follows_text_direction() {
+        assert_eq!(
+            first_column_x(designcraft_doc::TextDirection::RightToLeft, designcraft_doc::TextColumnOrder::Automatic),
+            156.0
+        );
+        assert_eq!(
+            first_column_x(designcraft_doc::TextDirection::LeftToRight, designcraft_doc::TextColumnOrder::Automatic),
+            0.0
+        );
+    }
+
+    #[test]
+    fn explicit_column_order_overrides_text_direction() {
+        let rtl = designcraft_doc::TextDirection::RightToLeft;
+        assert_eq!(first_column_x(rtl, designcraft_doc::TextColumnOrder::RightToLeft), 156.0);
+        assert_eq!(first_column_x(rtl, designcraft_doc::TextColumnOrder::LeftToRight), 0.0);
+        assert_eq!(
+            first_column_x(designcraft_doc::TextDirection::LeftToRight, designcraft_doc::TextColumnOrder::RightToLeft),
+            156.0
+        );
+    }
+}
+
