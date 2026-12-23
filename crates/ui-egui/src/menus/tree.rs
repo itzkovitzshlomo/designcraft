@@ -491,6 +491,9 @@ mod chotam_surface_tests {
             assert!(chotam_panel_visible(panel), "expected {panel} to remain available");
         }
 
+        assert!(chotam_panel_visible("tabs"), "floating Tabs panel should remain available");
+        assert!(chotam_panel_visible("storyEditor"), "floating Story Editor should remain available");
+
         let hidden = [
             "library", "links", "scripts", "separations", "tags", "dataMerge",
             "hyperlinks", "bookmarks", "articles", "states", "buttons", "liquid",
