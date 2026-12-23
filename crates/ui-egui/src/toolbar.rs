@@ -453,16 +453,12 @@ mod framework {
                     Stack::new().show(ui, |ui, _| formatting(ui));
                 }
             });
-            // Apply Color / Apply Gradient / Apply None: three buttons in two columns, as InDesign lays them out; one
-            // with the kind in front, and a menu of the three, in one column.
+            // Book composition needs solid ink and no-ink operations; gradient application is intentionally
+            // omitted from the focused typesetting toolbar.
             let front_sw = if stroke_front { &stroke_sw } else { &fill_sw };
-            let front_kind = match doc.as_ref() {
-                Some(_) if front_sw == designcraft_color::swatch::NONE => 2,
-                Some(d) if designcraft_color::swatch::resolve_gradient(&d.swatches, front_sw).is_some() => 1,
-                _ => 0,
-            };
-            let applies: [(&str, &str); 3] =
-                [("Apply Color (,)", "color.applyColor"), ("Apply Gradient (.)", "color.applyGradient"), ("Apply None (/)", "color.applyNone")];
+            let front_kind = usize::from(front_sw == designcraft_color::swatch::NONE);
+            let applies: [(&str, &str); 2] =
+                [("Apply Color (,)", "color.applyColor"), ("Apply None (/)", "color.applyNone")];
             let last_color = app.ui.last_color.as_deref().and_then(|sw| doc.as_ref().and_then(|d| crate::widgets::swatch_colors(d, sw, 1.0).0));
             let glyph = |kind: u8| {
                 let c = last_color.unwrap_or(Color32::BLACK);
@@ -532,10 +528,9 @@ mod framework {
                 }
             });
             Divider::horizontal().show(ui);
-            // Screen Mode: Normal and Preview (with Bleed, Slug and Presentation) side by side in two columns, as
-            // InDesign's; one button with the five in its menu in one column.
+            // Keep the three page views useful for book editing and print checking; remove presentation and slug modes.
             let mode = app.ui.screen_mode;
-            let modes = [("Preview", "preview"), ("Bleed", "bleed"), ("Slug", "slug"), ("Presentation", "presentation")];
+            let modes = [("Preview", "preview"), ("Bleed", "bleed")];
             let mut screen = None;
             if at.columns > 1 {
                 let normal = mode == crate::ScreenMode::Normal;
