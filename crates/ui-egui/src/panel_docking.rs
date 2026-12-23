@@ -103,12 +103,12 @@ fn normalize(raw: &str) -> Option<&'static str> {
 /// The panel that holds the document area. It never moves, floats, closes or takes tabs.
 pub(crate) const CANVAS: &str = "canvas";
 /// Width of an expanded dock column.
-const COLUMN_WIDTH: f32 = 260.0;
+const COLUMN_WIDTH: f32 = 272.0;
 /// Width of an iconic column of bare icons, and of one whose groups show their names.
-const ICON_WIDTH: f32 = 37.0;
-const NAMED_ICON_WIDTH: f32 = 150.0;
+const ICON_WIDTH: f32 = 40.0;
+const NAMED_ICON_WIDTH: f32 = 156.0;
 /// Height of the group a workspace opens below Properties · Pages · Layers, and of any other panel's group in a column.
-const OPEN_PANEL_HEIGHT: f32 = 260.0;
+const OPEN_PANEL_HEIGHT: f32 = 280.0;
 /// The height Properties · Pages · Layers asks for: the whole column, giving way to the groups below it down to
 /// [`DOCK_TABS_COMPACT`].
 const DOCK_TABS_REACH: f32 = 10_000.0;
