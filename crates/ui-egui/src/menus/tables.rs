@@ -695,26 +695,24 @@ pub fn workspace_open_panel(name: &str) -> Option<&'static str> {
     WORKSPACE_OPEN_PANELS.iter().find(|(workspace, _)| *workspace == name).map(|(_, panel)| *panel)
 }
 
-/// Essentials Classic's iconic column: InDesign's iconic panel groups, top to bottom.
+/// Tzura's compact book workspace: only panels used to compose and format a Hebrew book.
 pub const CLASSIC_GROUPS: &[&[&str]] = &[
-    &["pages", "layers", "links"],
+    &["pages", "layers"],
     &["stroke", "color"],
     &["swatches"],
     &["effects"],
     &["paragraph"],
     &["textWrap"],
-    &["characterStyles", "paragraphStyles"],
-    &["gradient"],
+    &["characterStyles", "paragraphStyles", "objectStyles"],
 ];
 
-/// The Typography preset's available panels in the order observed in InDesign's workspace.
-/// CC Libraries has no corresponding DesignCraft panel, and where the Story panel sits in it is
-/// not recorded, so these groups leave it out.
+/// Typography workspace: character and paragraph controls, glyph access, and the
+/// decorative object controls retained for book-title pages and ornaments.
 pub const TYPOGRAPHY_GROUPS: &[&[&str]] = &[
     &["pages", "layers", "swatches"],
-    &["glyphs", "textWrap"],
-    &["stroke", "gradient"],
-    &["hyperlinks", "effects"],
+    &["glyphs", "specialCharacters"],
+    &["stroke", "effects"],
     &["paragraph", "paragraphStyles"],
     &["character", "characterStyles"],
+    &["typography", "objectStyles"],
 ];
