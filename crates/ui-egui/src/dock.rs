@@ -235,3 +235,30 @@ mod visual_regressions {
         }
     }
 }
+
+#[cfg(test)]
+mod tzura_panel_registry_tests {
+    use super::{ICON_PANELS, all_panels};
+
+    #[test]
+    fn dock_registry_contains_only_book_composition_panels() {
+        let ids: Vec<&str> = all_panels().map(|panel| panel.0).collect();
+        for required in [
+            "properties", "pages", "layers", "stroke", "effects", "paragraphStyles",
+            "characterStyles", "objectStyles", "character", "typography", "glyphs",
+            "specialCharacters", "paragraph", "story", "textWrap", "table", "align",
+            "preflight", "book", "tabs", "storyEditor",
+        ] {
+            assert!(ids.contains(&required), "missing Tzura panel: {required}");
+        }
+        for removed in [
+            "gradient", "pathfinder", "flexLayout", "links", "info", "separations",
+            "attributes", "conditions", "notes", "library", "hyperlinks", "bookmarks",
+            "articles", "tags", "states", "buttons", "liquid", "media", "transitions",
+            "trackChanges", "scripts", "dataMerge",
+        ] {
+            assert!(!ids.contains(&removed), "irrelevant panel remains exposed: {removed}");
+        }
+        assert_eq!(ICON_PANELS.len(), 18);
+    }
+}
