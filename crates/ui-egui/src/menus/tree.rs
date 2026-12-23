@@ -497,7 +497,7 @@ mod chotam_surface_tests {
             "properties", "pages", "layers", "paragraph", "character",
             "paragraphStyles", "characterStyles", "objectStyles", "typography", "glyphs",
             "specialCharacters", "story", "storyEditor", "stroke", "swatches",
-            "color", "align", "textWrap", "table", "tabs", "preflight", "effects", "book",
+            "color", "align", "textWrap", "table", "tabs", "preflight", "effects", "library", "book",
         ];
         for panel in visible {
             assert!(chotam_panel_visible(panel), "expected {panel} to remain available");
@@ -507,7 +507,7 @@ mod chotam_surface_tests {
         assert!(chotam_panel_visible("storyEditor"), "floating Story Editor should remain available");
 
         let hidden = [
-            "library", "links", "scripts", "separations", "tags", "dataMerge",
+            "links", "scripts", "separations", "tags", "dataMerge",
             "hyperlinks", "bookmarks", "articles", "states", "buttons", "liquid",
             "media", "transitions", "trackChanges", "notes", "conditions",
             "gradient", "pathfinder", "flexLayout", "attributes", "info",
