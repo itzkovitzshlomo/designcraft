@@ -390,6 +390,19 @@ impl Default for AdvancedType {
     }
 }
 
+/// How horizontal text columns are traversed, independently of paragraph direction.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum TextColumnOrder {
+    /// Follow the text direction: RTL stories start at the right, LTR stories at the left.
+    #[default]
+    Automatic,
+    /// Start at the right, regardless of text direction.
+    RightToLeft,
+    /// Start at the left, regardless of text direction.
+    LeftToRight,
+}
+
 /// File → Document Setup + the guide/grid/unit preferences stored with the document.
 /// Where a document's chapter number comes from (Numbering & Section Options › Document Chapter
 /// Numbering). A book's Update Numbering resolves it in book order.
@@ -438,6 +451,8 @@ pub struct DocSettings {
     /// Default direction for the primary text story, independent of page binding.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub right_to_left_text: bool,
+    /// Column traversal order, independent of the text direction.
+    pub text_column_order: TextColumnOrder,
     pub primary_text_frame: bool,
     /// Bleed: top, bottom, inside, outside.
     pub bleed: [f64; 4],
@@ -655,6 +670,7 @@ impl Default for DocSettings {
             facing_pages: true,
             right_to_left_binding: false,
             right_to_left_text: false,
+            text_column_order: TextColumnOrder::Automatic,
             primary_text_frame: false,
             bleed: [0.0; 4],
             slug: [0.0; 4],
