@@ -6,9 +6,9 @@ use super::{NumField, Sense, icons, vec2};
 pub fn control_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
     let t = Tokens::get(ui.ctx());
     egui::Panel::top("control_bar")
-        .exact_size(59.0)
+        .exact_size(62.0)
         .frame(
-            egui::Frame::NONE.fill(t.panel).inner_margin(egui::Margin { left: 8, right: 8, top: 5, bottom: 3 }).stroke(Stroke::new(1.0, t.divider)),
+            egui::Frame::NONE.fill(t.panel).inner_margin(egui::Margin { left: 10, right: 10, top: 6, bottom: 4 }).stroke(Stroke::new(1.0, t.divider)),
         )
         .show(ui, |ui| {
             // Wider than the window: the bar scrolls sideways.
