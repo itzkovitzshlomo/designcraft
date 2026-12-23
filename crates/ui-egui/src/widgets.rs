@@ -570,16 +570,18 @@ pub fn swatch_colors(doc: &designcraft_doc::Document, name: &str, tint: f32) -> 
 /// Paint an icon toggle at the requested size and expose it as a selected button named by its tooltip.
 pub fn icon_toggle_sized(ui: &mut Ui, icon: &str, on: bool, tip: &str, size: egui::Vec2) -> Response {
     let t = Tokens::get(ui.ctx());
-    let (r, resp) = ui.allocate_exact_size(size, Sense::click());
+    let enabled = ui.is_enabled();
+    let (r, resp) = ui.allocate_exact_size(size, if enabled { Sense::click() } else { Sense::hover() });
     if on {
-        ui.painter().rect(r, 2.0, t.well, Stroke::new(1.0, t.well_rim), StrokeKind::Inside);
-    } else if resp.hovered() {
-        ui.painter().rect_filled(r, 2.0, t.hover);
+        ui.painter().rect(r, t.radius, if enabled { t.well } else { t.panel_darker }, Stroke::new(1.0, t.well_rim), StrokeKind::Inside);
+    } else if resp.hovered() && enabled {
+        ui.painter().rect_filled(r, t.radius, t.hover);
     }
     let s = (size.y - 4.0).min(17.0);
-    crate::icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(s, s)), icon, if on { t.text_strong } else { t.icon });
+    let ink = if !enabled { t.text_disabled } else if on { t.text_strong } else { t.icon };
+    crate::icons::paint(ui.painter(), Rect::from_center_size(r.center(), vec2(s, s)), icon, ink);
     // Named by its tooltip, for screen readers.
-    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, on, tip));
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, enabled, on, tip));
     if tip.is_empty() {
         resp
     } else {
@@ -592,49 +594,58 @@ pub fn icon_toggle_sized(ui: &mut Ui, icon: &str, on: bool, tip: &str, size: egu
 /// An InDesign checkbox: 12 pt rounded box, white check, label.
 pub fn checkbox(ui: &mut Ui, on: &mut bool, label: &str) -> Response {
     let t = Tokens::get(ui.ctx());
-    let g = ui.painter().layout_no_wrap(label.to_string(), label_font(), t.text);
-    let (r, mut resp) = ui.allocate_exact_size(vec2(18.0 + g.size().x, FIELD_H), Sense::click());
+    let enabled = ui.is_enabled();
+    let ink = if enabled { t.text } else { t.text_disabled };
+    let g = ui.painter().layout_no_wrap(label.to_string(), label_font(), ink);
+    let (r, mut resp) = ui.allocate_exact_size(vec2(18.0 + g.size().x, FIELD_H), if enabled { Sense::click() } else { Sense::hover() });
     let b = Rect::from_center_size(pos2(r.min.x + 6.5, r.center().y), vec2(12.0, 12.0));
     if *on {
-        ui.painter().rect_filled(b, 2.0, t.icon);
-        ui.painter().line_segment([b.min + vec2(2.5, 6.0), b.min + vec2(5.0, 8.5)], Stroke::new(1.5, t.panel));
-        ui.painter().line_segment([b.min + vec2(5.0, 8.5), b.min + vec2(9.5, 3.5)], Stroke::new(1.5, t.panel));
+        ui.painter().rect_filled(b, 2.0, if enabled { t.icon } else { t.text_disabled });
+        let mark = if enabled { t.panel } else { t.panel_darker };
+        ui.painter().line_segment([b.min + vec2(2.5, 6.0), b.min + vec2(5.0, 8.5)], Stroke::new(1.5, mark));
+        ui.painter().line_segment([b.min + vec2(5.0, 8.5), b.min + vec2(9.5, 3.5)], Stroke::new(1.5, mark));
     } else {
-        ui.painter().rect_stroke(b, 2.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+        ui.painter().rect_stroke(b, 2.0, Stroke::new(1.0, if enabled { t.field_border } else { t.text_disabled }), StrokeKind::Inside);
     }
-    ui.painter().galley(pos2(r.min.x + 18.0, r.center().y - g.size().y / 2.0), g, t.text);
-    if resp.clicked() {
+    ui.painter().galley(pos2(r.min.x + 18.0, r.center().y - g.size().y / 2.0), g, ink);
+    if resp.clicked() && enabled {
         *on = !*on;
         resp.mark_changed();
     }
     // A painted check box must still report its role, label and toggled state.
-    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, ui.is_enabled(), *on, label));
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, enabled, *on, label));
     resp
 }
 
 /// A two-segment control ([Paragraph Styles | Character Styles]); returns the clicked index.
 pub fn segmented(ui: &mut Ui, labels: &[&str], active: usize, width: f32) -> Option<usize> {
     let t = Tokens::get(ui.ctx());
+    let enabled = ui.is_enabled();
     let (r, _) = ui.allocate_exact_size(vec2(width, BUTTON_H), Sense::hover());
+    if labels.is_empty() {
+        return None;
+    }
     let w = width / labels.len() as f32;
     let mut out = None;
     for (i, l) in labels.iter().enumerate() {
         let sr = Rect::from_min_size(pos2(r.min.x + w * i as f32, r.min.y), vec2(w, BUTTON_H));
-        let resp = ui.interact(sr, ui.scope_id().with(("seg", l)), Sense::click());
+        let resp = ui.interact(sr, ui.scope_id().with(("seg", l)), if enabled { Sense::click() } else { Sense::hover() });
         if i == active {
-            ui.painter().rect_filled(sr, 0.0, t.well);
-        } else if resp.hovered() {
-            ui.painter().rect_filled(sr, 0.0, t.hover);
+            ui.painter().rect_filled(sr.shrink(1.0), t.radius, if enabled { t.well } else { t.panel_darker });
+        } else if resp.hovered() && enabled {
+            ui.painter().rect_filled(sr.shrink(1.0), t.radius, t.hover);
         }
-        crate::rtl::paint(ui.painter(), sr.center(), egui::Align2::CENTER_CENTER, l, label_font(), if i == active { t.accent } else { t.text });
+        let ink = if !enabled { t.text_disabled } else if i == active { t.text_strong } else { t.text };
+        crate::rtl::paint(ui.painter(), sr.center(), egui::Align2::CENTER_CENTER, l, label_font(), ink);
+        resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, enabled, i == active, *l));
         if i > 0 {
             ui.painter().line_segment([sr.left_top(), sr.left_bottom()], Stroke::new(1.0, t.field_border));
         }
-        if resp.clicked() {
+        if resp.clicked() && enabled {
             out = Some(i);
         }
     }
-    ui.painter().rect_stroke(r, 0.0, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
+    ui.painter().rect_stroke(r, t.radius, Stroke::new(1.0, t.field_border), StrokeKind::Inside);
     out
 }
 
