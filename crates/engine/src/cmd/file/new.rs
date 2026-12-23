@@ -20,6 +20,7 @@ fn new_document_settings(s: &Session, p: &Value) -> Result<NewDocument> {
         None => s.default_new_document(),
     };
     check_binding("file.new", p)?;
+    check_text_direction("file.new", p)?;
     check_units("file.new", p)?;
     apply_settings(&mut nd, p);
     check_size("file.new", &nd)?;
@@ -31,7 +32,7 @@ fn new_document_settings(s: &Session, p: &Value) -> Result<NewDocument> {
 /// which is why `ParaProps` keeps the IDML defaults (on).
 fn new_document(nd: &NewDocument) -> Document {
     let mut d = Document::new(nd);
-    if nd.right_to_left_binding && nd.primary_text_frame {
+    if nd.right_to_left_text && nd.primary_text_frame {
         designcraft_doc::chotam::install_hebrew_book_styles(Arc::make_mut(&mut d.styles));
         // Keep the Hebrew sefer footnote profile in the document model, not in UI code.
         d.footnote_options = designcraft_doc::chotam::hebrew_footnote_options();
@@ -40,7 +41,7 @@ fn new_document(nd: &NewDocument) -> Document {
         st.para.hyph_capitalized = Some(false);
         st.para.hyph_last_word = Some(false);
         st.para.hyph_across_column = Some(false);
-        if nd.right_to_left_binding && nd.primary_text_frame {
+        if nd.right_to_left_text && nd.primary_text_frame {
             st.para.direction = Some(designcraft_doc::TextDirection::RightToLeft);
             st.para.world_ready = Some(true);
             st.para.hyphenate = Some(false);
@@ -161,6 +162,7 @@ pub(super) fn save_preset(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad("file.savePreset", format!("`{name}` is a built-in preset")));
     }
     check_binding("file.savePreset", p)?;
+    check_text_direction("file.savePreset", p)?;
     check_units("file.savePreset", p)?;
     let mut nd = NewDocument::default();
     apply_settings(&mut nd, p);
@@ -237,6 +239,15 @@ fn check_binding(cmd: &str, p: &Value) -> Result<()> {
     }
 }
 
+/// Validate the independent text direction setting.
+function check_text_direction(cmd: &str, p: &Value) -> Result<()> {
+    match p.get("textDirection") {
+        None | Some(Value::Null) => Ok(()),
+        Some(Value::String(direction)) if direction == "leftToRight" || direction == "rightToLeft" => Ok(()),
+        Some(v) => Err(bad(cmd, format!("textDirection must be leftToRight or rightToLeft, not {v}"))),
+    }
+}
+
 /// `units`, when given, must be a valid ruler unit (`Unit`): an unknown value like `"mm"` or
 /// `"furlongs"` is refused rather than silently keeping the default.
 fn check_units(cmd: &str, p: &Value) -> Result<()> {
@@ -301,6 +312,26 @@ mod new_document_tests {
         assert_eq!(saved["binding"], "rightToLeft");
         s.execute("file.new", &json!({"preset": "Hebrew Book"})).unwrap();
         assert!(s.doc().unwrap().doc.settings.right_to_left_binding);
+    }
+
+    #[test]
+    fn new_documents_keep_text_direction_independent_of_binding() {
+        let mut s = Session::new();
+        s.execute("file.new", &json!({"binding": "leftToRight", "textDirection": "rightToLeft", "primaryTextFrame": true})).unwrap();
+        let d = &s.doc().unwrap().doc;
+        assert!(!d.settings.right_to_left_binding);
+        assert!(d.settings.right_to_left_text);
+        let story_id = d.settings.primary_story.expect("primary text story");
+        assert_eq!(d.stories.get(&story_id).unwrap().direction, designcraft_doc::TextDirection::RightToLeft);
+        let basic = d.styles.para(designcraft_doc::BASIC_PARAGRAPH).unwrap();
+        assert_eq!(basic.para.direction, Some(designcraft_doc::TextDirection::RightToLeft));
+        let before = s.documents().len();
+        for bad in [json!("righttoleft"), json!("sideways"), json!(true)] {
+            assert!(s.execute("file.new", &json!({"textDirection": bad})).is_err(), "{bad}");
+            assert!(s.execute("file.savePreset", &json!({"name": "Bad Direction", "textDirection": bad})).is_err(), "{bad}");
+        }
+        assert_eq!(s.documents().len(), before);
+        assert!(s.prefs.document_presets.is_empty());
     }
 
     /// `units` sets the document's ruler units (numeric sizes stay in points); invalid values like
