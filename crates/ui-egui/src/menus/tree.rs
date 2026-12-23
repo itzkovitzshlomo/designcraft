@@ -117,7 +117,11 @@ fn chotam_item_visible(menu: &str, id: &str, params: &Value) -> bool {
         return false;
     }
 
-    if matches!(id, "window.newWorkspace" | "window.deleteWorkspace" | "window.workspace.new" | "window.workspace.delete") {\n        return false;\n    }\n\n    if menu == "Help" && matches!(id, "help.discord" | "help.appPage" | "help.website" | "help.issues") {
+    if matches!(id, "window.newWorkspace" | "window.deleteWorkspace" | "window.workspace.new" | "window.workspace.delete") {
+        return false;
+    }
+
+    if menu == "Help" && matches!(id, "help.discord" | "help.appPage" | "help.website" | "help.issues") {
         return false;
     }
 
