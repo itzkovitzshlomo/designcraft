@@ -91,7 +91,7 @@ fn chotam_item_visible(menu: &str, id: &str, params: &Value) -> bool {
     }
     if id == "window.workspace" {
         let name = params.get("name").and_then(Value::as_str).unwrap_or("");
-        return !matches!(name, "Digital Publishing" | "Interactive for PDF");
+        return matches!(name, "Book" | "Typography" | "Printing and Proofing");
     }
 
     // Digital-publishing, interactive-media and presentation-only features not part of CHOTAM's
@@ -101,7 +101,7 @@ fn chotam_item_visible(menu: &str, id: &str, params: &Value) -> bool {
         "app.exportEpub" | "app.exportFixedEpub" | "app.exportHtml" | "app.exportPptx"
             | "app.exportXml" | "app.exportInteractivePdf" | "app.printBooklet"
             | "app.exportBatch" | "app.exportPng" | "app.exportImages"
-            | "app.openPackageFolder" | "app.packageDialog" | "app.saveCopyDialog"
+            | "app.openPackageFolder" | "app.packageDialog" | "app.saveCopyDialog" | "app.menus" | "app.exportIdml" | "app.exportInCopy"
             | "app.qrCode" | "app.contactSheetDialog" | "snippet.export" | "layout.adjust"
             | "app.placeAndLink" | "app.alternateLayoutOptions" | "layout.createAlternate"
             | "object.caption" | "object.clippingPath" | "object.clippingPathOptions"
@@ -112,12 +112,12 @@ fn chotam_item_visible(menu: &str, id: &str, params: &Value) -> bool {
             | "type.tateChuYoko" | "app.rubyDialog" | "type.kenten" | "type.warichu"
             | "math.insert" | "changes.track" | "changes.acceptAll" | "changes.rejectAll"
             | "note.new" | "note.convertFromText" | "note.previous" | "note.next" | "endnote.insert"
-            | "type.pathOptions" | "app.flattener" | "view.flattenerPreview" | "view.togglePresentation"
+            | "type.pathOptions" | "app.flattener" | "view.flattenerPreview" | "view.togglePresentation" | "edit.transparencyBlendSpace" | "app.colorSettings" | "app.palette" | "app.keyboardShortcuts"
     ) {
         return false;
     }
 
-    if menu == "Help" && matches!(id, "help.discord" | "help.appPage" | "help.website" | "help.issues") {
+    if matches!(id, "window.newWorkspace" | "window.deleteWorkspace" | "window.workspace.new" | "window.workspace.delete") {\n        return false;\n    }\n\n    if menu == "Help" && matches!(id, "help.discord" | "help.appPage" | "help.website" | "help.issues") {
         return false;
     }
 
@@ -477,7 +477,7 @@ pub fn all_menu_items() -> Vec<(String, String)> {
 
 #[cfg(test)]
 mod chotam_surface_tests {
-    use super::chotam_panel_visible;
+    use super::{chotam_panel_visible, chotam_item_visible};\n    use serde_json::json;
 
     #[test]
     fn only_book_typesetting_panels_are_exposed() {
