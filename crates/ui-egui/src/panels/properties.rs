@@ -27,14 +27,13 @@ pub(crate) use typography::{direction_icon, mirrored_align};
 pub(crate) use document::{PAGE_PRESETS, preset_name};
 use document::{document_sections, page_sections};
 pub use flex::flex_panel;
-use flex::flex_section;
 pub(crate) use links::run_update_links;
 pub use links::{info_panel, links_panel, preflight_panel, update_links};
 #[cfg(test)]
 use object::align_to_icon;
 use object::{align_row, appearance_section, guide_section, object_style_section, quick_actions_object, transform_section, wrap_section};
 pub use object_panels::{align_panel, attributes_panel, effects_panel, pathfinder_panel, stroke_panel, wrap_panel};
-use object_panels::{anchor_point_sections, pathfinder_row};
+use object_panels::anchor_point_sections;
 pub(crate) use text::LANGUAGES;
 use text::{
     bullets_section, character_section, paragraph_section, quick_actions_text, text_appearance_section, text_frame_section, text_frame_target,
@@ -198,14 +197,7 @@ pub fn show(app: &mut DesignApp, ui: &mut egui::Ui) {
     section(ui, crate::i18n::tr(&app.ui.language, "Align"), true);
     align_row(app, ui);
     divider(ui);
-    section(ui, crate::i18n::tr(&app.ui.language, "Flex Layout"), true);
-    flex_section(app, ui);
-    divider(ui);
-    if i.count > 1 {
-        section(ui, crate::i18n::tr(&app.ui.language, "Pathfinder"), true);
-        pathfinder_row(app, ui);
-        divider(ui);
-    }
+    // Flex Layout and Pathfinder are general-purpose design features, not book-typesetting controls.
     if i.is_text && i.count == 1 {
         section(ui, crate::i18n::tr(&app.ui.language, "Text Frame"), true);
         text_frame_section(app, ui);
