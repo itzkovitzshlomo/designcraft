@@ -85,17 +85,17 @@ mod framework {
     use craft_ui_widgets::text::TextField;
     use std::cell::RefCell;
 
-    /// Original Tzura mark: an open book built from a restrained page grid.
+    /// Original Tzura mark: an open book built from a restrained page grid in graphite and cool grey.
     /// Generated at high resolution so the same artwork serves the title bar and Windows taskbar.
     const TZURA_ICON_KEY: u64 = 0x747a_7572_615f_6963;
     const ICON_TEXTURE_SIDE: usize = 128;
 
     fn decode_tzura_icon() -> egui::ColorImage {
         let mut image = egui::ColorImage::filled([ICON_TEXTURE_SIDE, ICON_TEXTURE_SIDE], egui::Color32::TRANSPARENT);
-        let ink = egui::Color32::from_rgb(23, 43, 58);
-        let paper = egui::Color32::from_rgb(246, 244, 239);
-        let brass = egui::Color32::from_rgb(181, 138, 74);
-        let rule = egui::Color32::from_rgb(112, 125, 132);
+        let ink = egui::Color32::from_rgb(43, 47, 49);
+        let paper = egui::Color32::from_rgb(238, 240, 240);
+        let brass = egui::Color32::from_rgb(157, 164, 166);
+        let rule = egui::Color32::from_rgb(116, 124, 127);
         let scale = ICON_TEXTURE_SIDE as f32 / 32.0;
 
         for y in 0..ICON_TEXTURE_SIDE {
