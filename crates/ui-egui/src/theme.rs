@@ -691,7 +691,13 @@ mod widget_visual_tests {
             assert_eq!(tokens.app_bar, Color32::from_rgb(0x24, 0x26, 0x28));
             assert_eq!(tokens.accent, Color32::from_rgb(0xae, 0xb3, 0xb5));
             assert!(tokens.radius >= 3);
+            // The document chrome stays in the same neutral graphite / cool-grey family.
+            assert_ne!(tokens.tab_strip, Color32::from_rgb(0xe1, 0xdd, 0xd3));
+            assert_ne!(tokens.tab_strip, Color32::from_rgb(0xea, 0xe6, 0xdc));
         }
+        assert_eq!(medium_dark.row_selected, Color32::from_rgb(0x50, 0x55, 0x58));
+        assert_eq!(medium_light.tab_strip, Color32::from_rgb(0xe3, 0xe5, 0xe5));
+        assert_eq!(light.tab_strip, Color32::from_rgb(0xe9, 0xeb, 0xeb));
         assert_eq!(light.panel, Color32::from_rgb(0xf0, 0xf1, 0xf1));
         assert_eq!(dark.panel, Color32::from_rgb(0x30, 0x33, 0x36));
     }
