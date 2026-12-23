@@ -128,7 +128,7 @@ fn chotam_item_visible(menu: &str, id: &str, params: &Value) -> bool {
         return false;
     }
 
-    if menu == "Help" && matches!(id, "help.discord" | "help.appPage" | "help.website" | "help.issues") {
+    if menu == "Help" && matches!(id, "help.discord" | "help.appPage" | "help.website" | "help.issues" | "help.github") {
         return false;
     }
 
