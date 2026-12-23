@@ -345,6 +345,20 @@ mod new_document_tests {
             );
         }
         let mut s = Session::new();
+        s.execute("file.savePreset", &json!({
+            "name": "Explicit RTL columns",
+            "textDirection": "rightToLeft",
+            "columnOrder": "rightToLeft"
+        })).unwrap();
+        let presets = s.execute("file.presets", &json!({})).unwrap();
+        let saved = presets.as_array().unwrap().iter()
+            .find(|preset| preset["name"] == "Explicit RTL columns").unwrap();
+        assert_eq!(saved["columnOrder"], "rightToLeft");
+        s.execute("file.new", &json!({"preset": "Explicit RTL columns"})).unwrap();
+        assert_eq!(
+            s.doc().unwrap().doc.settings.text_column_order,
+            designcraft_doc::TextColumnOrder::RightToLeft
+        );
         for bad in ["righttoleft", "sideways"] {
             assert!(s.execute("file.new", &json!({"columnOrder": bad})).is_err());
             assert!(s.execute("file.savePreset", &json!({"name": "Bad Order", "columnOrder": bad})).is_err());
