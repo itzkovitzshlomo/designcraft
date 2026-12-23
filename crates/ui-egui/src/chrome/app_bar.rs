@@ -358,9 +358,8 @@ mod framework {
         let current = app.ui.workspace.clone();
         let shown = crate::i18n::workspace_name(&lang, &current);
         let opener = Button::new(tr("Workspace")).painted(format!("{shown} ▾")).id_salt("app_bar_workspace").variant(Variant::GHOST).show(ui);
-        let customs: Vec<String> = app.ui.custom_workspaces.iter().map(|w| w.name.clone()).collect();
         let _ = Menu::new(tr("Workspace")).id_salt("app_bar_workspace_menu").opened_by(&opener.response, Trigger::Click).show(ui, |ui, _| {
-            for w in menus::WORKSPACES.iter().map(|w| w.to_string()).chain(customs.iter().cloned()) {
+            for w in menus::WORKSPACES.iter().map(|w| w.to_string()) {
                 let row = MenuItem::new(crate::i18n::workspace_name(&lang, &w).to_owned()).id_salt(("workspace", w.clone())).check(w == current);
                 if row.show(ui).ran {
                     asks.borrow_mut().push(Ask::Workspace(w.clone()));
