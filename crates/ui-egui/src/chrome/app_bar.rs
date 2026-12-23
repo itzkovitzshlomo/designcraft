@@ -24,7 +24,7 @@ struct SearchState {
     previous_focus: Option<egui::Id>,
 }
 
-/// Lay out the application bar: the shell's title bar with the app icon, Home, menus, command search and the workspace and Share controls.
+/// Lay out the application bar: the shell's title bar with the app icon, Home, menus, command search and the workspace controls.
 pub fn app_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
     framework::app_bar(app, ui);
 }
@@ -68,7 +68,7 @@ pub(crate) fn resize_borders(app: &mut DesignApp, ui: &mut egui::Ui) {
 
 /// The application bar on the framework: the shell's title bar (the window's move band, caption buttons and the room for the
 /// traffic lights follow the window's frame), the app icon, Home, the menu bar, and the command search, workspace menu,
-/// and Share buttons, with the same commands.
+/// with the same commands.
 mod framework {
     use super::{DesignApp, SearchState, json, search_id};
     use crate::menus::{self, Item};
@@ -145,7 +145,6 @@ mod framework {
         DeleteWorkspace(String),
         Command(String, serde_json::Value),
         Home,
-        Share,
         ShowAllMenuItems,
     }
 
@@ -424,13 +423,6 @@ mod framework {
                     }
                 },
                 |ui, _| {
-                    let share = {
-                        let face = TabGlyph("share");
-                        IconButton::new(IconSpec::glyph(&face)).id_salt("app_bar_share").label(tr("Share")).tooltip(tr("Share")).show(ui)
-                    };
-                    if share.clicked() {
-                        asks.borrow_mut().push(Ask::Share);
-                    }
                     workspace_menu(app_ref, ui, &asks);
                     search(app_ref, ui, &asks);
                 },
@@ -452,7 +444,6 @@ mod framework {
                 }
                 Ask::Command(id, params) => menus::activate(app, &id, &params),
                 Ask::Home => app.session_home(),
-                Ask::Share => app.status(crate::i18n::tr(&lang, "Export a PDF, IDML or package to share — no cloud account needed.")),
                 Ask::ShowAllMenuItems => app.ui.show_full_menus = true,
             }
         }
