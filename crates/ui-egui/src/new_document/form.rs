@@ -549,6 +549,21 @@ fn details(app: &mut DesignApp, ui: &mut Ui, d: &mut Dialog) {
                 d.fields.insert("binding".into(), json!(if *next { "rightToLeft" } else { "leftToRight" }));
             }
         });
+        cell(ui, tr(app, "Text Direction"), |ui| {
+            let right_to_left = d.s("textDirection") == "rightToLeft";
+            let entries = [
+                Entry::new(false, tr(app, "Left to Right")).icon(IconSpec::glyph(&BIND_LTR)),
+                Entry::new(true, tr(app, "Right to Left")).icon(IconSpec::glyph(&BIND_RTL)),
+            ];
+            let out = Segmented::new(
+                tr(app, "Text Direction"),
+                Bind::given(Mixed::Same(right_to_left)),
+                &entries,
+            ).id_salt("new_document_text_direction").show(ui);
+            if let Some(next) = out.events.committed().filter(|next| **next != right_to_left) {
+                d.fields.insert("textDirection".into(), json!(if *next { "rightToLeft" } else { "leftToRight" }));
+            }
+        });
         cell(ui, tr(app, "Pages"), |ui| count_field(ui, d, "pages", tr(app, "Pages")));
         check(ui, d, "facingPages", tr(app, "Facing Pages"));
         cell(ui, tr(app, "Start #"), |ui| count_field(ui, d, "startPage", tr(app, "Start #")));
