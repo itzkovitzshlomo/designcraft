@@ -451,7 +451,9 @@ pub struct DocSettings {
     /// Default direction for the primary text story, independent of page binding.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub right_to_left_text: bool,
-    /// Column traversal order, independent of the text direction.
+    /// Column traversal order, independent of the text direction. Older documents default to
+    /// automatic order when this field is absent.
+    #[serde(default)]
     pub text_column_order: TextColumnOrder,
     pub primary_text_frame: bool,
     /// Bleed: top, bottom, inside, outside.
