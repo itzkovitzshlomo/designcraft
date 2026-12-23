@@ -240,7 +240,7 @@ fn check_binding(cmd: &str, p: &Value) -> Result<()> {
 }
 
 /// Validate the independent text direction setting.
-function check_text_direction(cmd: &str, p: &Value) -> Result<()> {
+fn check_text_direction(cmd: &str, p: &Value) -> Result<()> {
     match p.get("textDirection") {
         None | Some(Value::Null) => Ok(()),
         Some(Value::String(direction)) if direction == "leftToRight" || direction == "rightToLeft" => Ok(()),
