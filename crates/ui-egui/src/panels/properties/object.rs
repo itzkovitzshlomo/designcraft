@@ -820,12 +820,15 @@ pub(super) mod framework {
             let _ = app.run("object.opacity", json!({"opacity": v}));
         }
         ui.add_space(6.0);
-        // Frame fitting and text-flow controls remain available; decorative effects are not part of Tzura's
-        // book-typesetting surface.
+        // Frame fitting and the Drop Shadow shortcut remain available alongside the full Effects panel.
         let b = block(ui, FIELD_H);
         let id = control_id(ui, "frame-fitting");
         if icon_button(ui, sub(b, 0.0, 0.0, 23.0, 21.0), id, "frame-dashed", &tr("Frame Fitting"), false) {
             show_panel(app, "textWrap");
+        }
+        let id = control_id(ui, "effects");
+        if icon_button(ui, sub(b, 33.0, 0.0, 23.0, 21.0), id, "fx", &tr("Effects: Drop Shadow"), i.shadow) {
+            let _ = app.run("object.dropShadow", json!({"on": !i.shadow}));
         }
     }
 
