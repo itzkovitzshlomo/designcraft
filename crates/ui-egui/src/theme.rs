@@ -199,7 +199,7 @@ impl Tokens {
                 well_rim: hex(0xbab3a6),
                 ruler_text: hex(0x1e1e1e),
                 section_divider: hex(0x9c9c9c),
-                tab_strip: hex(0xa6a6a6),
+                tab_strip: hex(0xe1ddd3),
                 ..dark
             },
             Brightness::Light => Tokens {
@@ -229,7 +229,7 @@ impl Tokens {
                 well_rim: hex(0xc9c2b5),
                 ruler_text: hex(0x1e1e1e),
                 section_divider: hex(0xd0d0d0),
-                tab_strip: hex(0xe2e2e2),
+                tab_strip: hex(0xeae6dc),
                 ..dark
             },
             Brightness::HighContrast => Tokens {
