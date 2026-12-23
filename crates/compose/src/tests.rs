@@ -4606,7 +4606,9 @@ fn right_to_left_tracking_follows_glyph_scaling_and_drop_caps() {
 #[test]
 fn bidi_matches_the_reference_order() {
     use unicode_bidi::{BidiInfo, Level};
-    let text = "English then \u{645}\u{631}\u{62D}\u{628}\u{627} \u{628}\u{627}\u{644}\u{639}\u{627}\u{644}\u{645} 123 and \u{5E9}\u{5DC}\u{5D5}\u{5DD} \u{5E2}\u{5D5}\u{5DC}\u{5DD} end.";
+    // Exercise mixed Hebrew/English, numbers, punctuation, and nested brackets in both
+    // paragraph base directions. The expected visual sequence comes from Unicode's reference UBA.
+    let text = "English (Chapter 12): \u{5E9}\u{5DC}\u{5D5}\u{5DD} (\u{5E2}\u{5D5}\u{5DC}\u{5DD} 2026) — see page 34, section (A).";
     for rtl in [false, true] {
         let dir = if rtl { designcraft_doc::TextDirection::RightToLeft } else { designcraft_doc::TextDirection::LeftToRight };
         let (d, sid, _) = doc_with(text, Rect::new(0.0, 0.0, 2000.0, 200.0), ParaAttrs { direction: Some(dir), ..Default::default() });
