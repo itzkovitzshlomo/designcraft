@@ -183,15 +183,33 @@ pub(crate) fn chotam_command_visible(id: &str, params: &Value) -> bool {
     });
     visible.contains(id)
 }
+/// Panels that belong to the native Hebrew book-typesetting workspace. Keep this list
+/// deliberately small: the upstream framework still contains many publishing, interactive,
+/// illustration and asset-management panels that are not part of Tzura.
 pub(crate) fn chotam_panel_visible(panel: &str) -> bool {
     matches!(
         panel,
-        "align" | "book" | "character" | "characterStyles" | "color" | "glyphs"
-            | "layers" | "library" | "links" | "pages" | "paragraph"
-            | "paragraphStyles" | "preflight" | "properties" | "scripts"
-            | "separations" | "specialCharacters" | "story" | "stroke"
-            | "swatches" | "table" | "tags" | "textWrap" | "typography"
-            | "objectStyles" | "tabs" | "dataMerge" | "storyEditor"
+        "properties"
+            | "pages"
+            | "layers"
+            | "paragraph"
+            | "character"
+            | "paragraphStyles"
+            | "characterStyles"
+            | "typography"
+            | "glyphs"
+            | "specialCharacters"
+            | "story"
+            | "storyEditor"
+            | "stroke"
+            | "swatches"
+            | "color"
+            | "align"
+            | "textWrap"
+            | "table"
+            | "tabs"
+            | "preflight"
+            | "book"
     )
 }
 
