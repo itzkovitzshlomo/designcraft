@@ -223,6 +223,7 @@ pub(crate) fn chotam_panel_visible(panel: &str) -> bool {
             | "tabs"
             | "preflight"
             | "effects"
+            | "library"
             | "book"
     )
 }
