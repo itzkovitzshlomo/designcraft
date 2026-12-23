@@ -195,7 +195,6 @@ mod framework {
                     asks.push(Ask::Page(pages.saturating_sub(1)));
                 }
                 Divider::vertical().show(ui);
-                Text::new(tr("[Basic] (working) ▾")).role(TypeRole::Caption).show(ui);
                 // Preflight: overset text is an error.
                 Picture::painter("", ThumbAspect::SQUARE, move |cx, rect| {
                     cx.painter.circle_filled(rect.center(), 4.0, dot);
