@@ -107,9 +107,7 @@ fn chotam_item_visible(menu: &str, id: &str, params: &Value) -> bool {
             | "snippet.export" | "layout.adjust" | "app.placeAndLink" | "app.alternateLayoutOptions"
             | "layout.createAlternate" | "object.caption" | "object.clippingPath"
             | "object.clippingPathOptions" | "flex.add" | "flex.convert" | "flex.remove"
-            | "object.pathfinder" | "object.dropShadow" | "object.innerShadow"
-            | "object.outerGlow" | "object.innerGlow" | "object.bevel" | "object.satin"
-            | "object.feather" | "object.directionalFeather" | "effects.dialog"
+            | "object.pathfinder"
             | "type.tateChuYoko" | "app.rubyDialog" | "type.kenten" | "type.warichu"
             | "math.insert" | "changes.track" | "changes.acceptAll" | "changes.rejectAll"
             | "note.new" | "note.convertFromText" | "note.previous" | "note.next" | "endnote.insert"
@@ -223,6 +221,7 @@ pub(crate) fn chotam_panel_visible(panel: &str) -> bool {
             | "table"
             | "tabs"
             | "preflight"
+            | "effects"
             | "book"
     )
 }
@@ -496,7 +495,7 @@ mod chotam_surface_tests {
             "properties", "pages", "layers", "paragraph", "character",
             "paragraphStyles", "characterStyles", "typography", "glyphs",
             "specialCharacters", "story", "storyEditor", "stroke", "swatches",
-            "color", "align", "textWrap", "table", "tabs", "preflight", "book",
+            "color", "align", "textWrap", "table", "tabs", "preflight", "effects", "book",
         ];
         for panel in visible {
             assert!(chotam_panel_visible(panel), "expected {panel} to remain available");
@@ -509,7 +508,7 @@ mod chotam_surface_tests {
             "library", "links", "scripts", "separations", "tags", "dataMerge",
             "hyperlinks", "bookmarks", "articles", "states", "buttons", "liquid",
             "media", "transitions", "trackChanges", "notes", "conditions",
-            "effects", "gradient", "pathfinder", "flexLayout", "attributes", "info",
+            "gradient", "pathfinder", "flexLayout", "attributes", "info",
         ];
         for panel in hidden {
             assert!(!chotam_panel_visible(panel), "expected {panel} to be removed");
@@ -528,10 +527,14 @@ mod chotam_surface_tests {
             "app.menus", "app.flattener", "edit.transparencyBlendSpace", "window.newWorkspace",
             "app.exportEpub", "app.exportHtml", "app.exportPptx", "app.exportIdml",
             "app.exportInteractivePdf", "app.packageDialog", "app.qrCode",
-            "object.dropShadow", "object.pathfinder", "type.pathOptions",
+            "object.pathfinder", "type.pathOptions",
             "changes.track", "note.new", "endnote.insert", "view.togglePresentation",
         ] {
             assert!(!chotam_item_visible("Edit", id, &serde_json::Value::Null), "expected {id} to be hidden");
+        }
+        for id in ["object.dropShadow", "object.innerShadow", "object.outerGlow", "object.innerGlow",
+                   "object.bevel", "object.satin", "object.feather", "object.directionalFeather", "effects.dialog"] {
+            assert!(chotam_item_visible("Object", id, &serde_json::Value::Null), "expected {id} to remain available");
         }
     }
 
