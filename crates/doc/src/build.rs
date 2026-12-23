@@ -84,6 +84,8 @@ pub struct NewDocument {
     /// Binding: Right to Left (page 1 a left page, spreads laid out right to left), as Document
     /// Setup sets it later.
     pub right_to_left_binding: bool,
+    /// Default direction of the document's primary text story, independent of binding.
+    pub right_to_left_text: bool,
     pub primary_text_frame: bool,
     pub columns: u32,
     pub gutter: f64,
@@ -104,6 +106,7 @@ impl Default for NewDocument {
             start_page: 1,
             facing_pages: true,
             right_to_left_binding: false,
+            right_to_left_text: false,
             primary_text_frame: false,
             columns: 1,
             gutter: 12.0,
@@ -126,6 +129,7 @@ impl NewDocument {
                 height: 24.0 * CM,
                 facing_pages: true,
                 right_to_left_binding: true,
+                right_to_left_text: true,
                 primary_text_frame: true,
                 columns: 2,
                 gutter: 0.45 * CM,
@@ -161,6 +165,7 @@ impl Document {
             page_height: nd.height,
             facing_pages: nd.facing_pages,
             right_to_left_binding: nd.right_to_left_binding,
+            right_to_left_text: nd.right_to_left_text,
             primary_text_frame: nd.primary_text_frame,
             bleed: nd.bleed,
             slug: nd.slug,
@@ -240,7 +245,7 @@ impl Document {
         }
         if nd.primary_text_frame {
             d.add_primary_frames(nd.columns, nd.gutter);
-            if nd.right_to_left_binding
+            if nd.right_to_left_text
                 && let Some(story_id) = d.settings.primary_story
                 && let Some(story) = d.stories.get_mut(&story_id)
             {
