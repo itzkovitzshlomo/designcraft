@@ -202,6 +202,11 @@ fn apply_settings(nd: &mut NewDocument, p: &Value) {
         Some("leftToRight") => nd.right_to_left_binding = false,
         _ => {}
     }
+    match p.get("textDirection").and_then(Value::as_str) {
+        Some("rightToLeft") => nd.right_to_left_text = true,
+        Some("leftToRight") => nd.right_to_left_text = false,
+        _ => {}
+    }
     nd.columns = p.get("columns").and_then(Value::as_u64).map(|v| v.clamp(1, 216) as u32).unwrap_or(nd.columns);
     nd.gutter = p.get("gutter").and_then(Value::as_f64).filter(|g| g.is_finite()).unwrap_or(nd.gutter).max(0.0);
     nd.primary_text_frame = p.get("primaryTextFrame").and_then(Value::as_bool).unwrap_or(nd.primary_text_frame);
