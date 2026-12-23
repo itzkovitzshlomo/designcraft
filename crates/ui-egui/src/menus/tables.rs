@@ -684,12 +684,11 @@ pub const MENUS: &[(&str, &[&str])] = &[
 ];
 
 /// The built-in workspaces, in InDesign's order.
-pub const WORKSPACES: &[&str] =
-    &["Advanced", "Book", "Digital Publishing", "Essentials", "Essentials Classic", "Interactive for PDF", "Printing and Proofing", "Typography"];
+/// Tzura workspaces: only arrangements that support book composition and print preparation.
+pub const WORKSPACES: &[&str] = &["Book", "Typography", "Printing and Proofing"];
 
-/// The built-in workspaces that open a panel below the Properties · Pages · Layers group.
-pub const WORKSPACE_OPEN_PANELS: &[(&str, &str)] =
-    &[("Printing and Proofing", "swatches"), ("Interactive for PDF", "buttons"), ("Digital Publishing", "liquid")];
+/// The only workspace-specific panel opened below the main document panels.
+pub const WORKSPACE_OPEN_PANELS: &[(&str, &str)] = &[("Printing and Proofing", "swatches")];
 
 /// The panel the built-in workspace `name` opens below the Properties · Pages · Layers group.
 pub fn workspace_open_panel(name: &str) -> Option<&'static str> {
