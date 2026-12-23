@@ -21,6 +21,7 @@ fn new_document_settings(s: &Session, p: &Value) -> Result<NewDocument> {
     };
     check_binding("file.new", p)?;
     check_text_direction("file.new", p)?;
+    check_column_order("file.new", p)?;
     check_units("file.new", p)?;
     apply_settings(&mut nd, p);
     check_size("file.new", &nd)?;
@@ -163,6 +164,7 @@ pub(super) fn save_preset(s: &mut Session, p: &Value) -> Result<Value> {
     }
     check_binding("file.savePreset", p)?;
     check_text_direction("file.savePreset", p)?;
+    check_column_order("file.savePreset", p)?;
     check_units("file.savePreset", p)?;
     let mut nd = NewDocument::default();
     apply_settings(&mut nd, p);
@@ -209,6 +211,9 @@ fn apply_settings(nd: &mut NewDocument, p: &Value) {
         Some("leftToRight") => nd.right_to_left_text = false,
         _ => {}
     }
+    if let Some(order) = p.get("columnOrder").and_then(|v| serde_json::from_value(v.clone()).ok()) {
+        nd.text_column_order = order;
+    }
     nd.columns = p.get("columns").and_then(Value::as_u64).map(|v| v.clamp(1, 216) as u32).unwrap_or(nd.columns);
     nd.gutter = p.get("gutter").and_then(Value::as_f64).filter(|g| g.is_finite()).unwrap_or(nd.gutter).max(0.0);
     nd.primary_text_frame = p.get("primaryTextFrame").and_then(Value::as_bool).unwrap_or(nd.primary_text_frame);
@@ -245,6 +250,15 @@ fn check_text_direction(cmd: &str, p: &Value) -> Result<()> {
         None | Some(Value::Null) => Ok(()),
         Some(Value::String(direction)) if direction == "leftToRight" || direction == "rightToLeft" => Ok(()),
         Some(v) => Err(bad(cmd, format!("textDirection must be leftToRight or rightToLeft, not {v}"))),
+    }
+}
+
+/// Validate the independent column traversal order.
+fn check_column_order(cmd: &str, p: &Value) -> Result<()> {
+    match p.get("columnOrder") {
+        None | Some(Value::Null) => Ok(()),
+        Some(v) if serde_json::from_value::<designcraft_doc::TextColumnOrder>(v.clone()).is_ok() => Ok(()),
+        Some(v) => Err(bad(cmd, format!("columnOrder must be automatic, rightToLeft or leftToRight, not {v}"))),
     }
 }
 
@@ -312,6 +326,29 @@ mod new_document_tests {
         assert_eq!(saved["binding"], "rightToLeft");
         s.execute("file.new", &json!({"preset": "Hebrew Book"})).unwrap();
         assert!(s.doc().unwrap().doc.settings.right_to_left_binding);
+    }
+
+    #[test]
+    fn new_documents_keep_column_order_independent_of_text_direction() {
+        for order in ["automatic", "rightToLeft", "leftToRight"] {
+            let mut s = Session::new();
+            s.execute("file.new", &json!({
+                "textDirection": "rightToLeft",
+                "columnOrder": order,
+                "primaryTextFrame": true
+            })).unwrap();
+            let d = &s.doc().unwrap().doc;
+            assert!(d.settings.right_to_left_text);
+            assert_eq!(
+                d.settings.text_column_order,
+                serde_json::from_value(json!(order)).unwrap()
+            );
+        }
+        let mut s = Session::new();
+        for bad in ["righttoleft", "sideways"] {
+            assert!(s.execute("file.new", &json!({"columnOrder": bad})).is_err());
+            assert!(s.execute("file.savePreset", &json!({"name": "Bad Order", "columnOrder": bad})).is_err());
+        }
     }
 
     #[test]
