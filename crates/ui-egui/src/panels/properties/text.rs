@@ -632,12 +632,6 @@ pub(crate) mod framework {
         if button(ui, Some(sub(b, half + 10.0, 0.0, half, h)), id, &tr("Story Editor"), true).clicked() {
             let _ = app.run("app.storyEditor", json!({}));
         }
-        ui.add_space(4.0);
-        let b = block(ui, h);
-        let id = cid(ui, "placeholder");
-        if button(ui, Some(sub(b, 0.0, 0.0, full, h)), id, &tr("Fill with Placeholder Text"), true).clicked() {
-            let _ = app.run("type.fillWithPlaceholder", json!({}));
-        }
     }
 
     pub(in crate::panels::properties) fn text_frame_section(app: &mut DesignApp, ui: &mut Ui) {
