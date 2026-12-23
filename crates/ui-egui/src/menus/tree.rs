@@ -467,3 +467,32 @@ pub fn all_menu_items() -> Vec<(String, String)> {
     }
     out
 }
+
+
+#[cfg(test)]
+mod chotam_surface_tests {
+    use super::chotam_panel_visible;
+
+    #[test]
+    fn only_book_typesetting_panels_are_exposed() {
+        let visible = [
+            "properties", "pages", "layers", "paragraph", "character",
+            "paragraphStyles", "characterStyles", "typography", "glyphs",
+            "specialCharacters", "story", "storyEditor", "stroke", "swatches",
+            "color", "align", "textWrap", "table", "tabs", "preflight", "book",
+        ];
+        for panel in visible {
+            assert!(chotam_panel_visible(panel), "expected {panel} to remain available");
+        }
+
+        let hidden = [
+            "library", "links", "scripts", "separations", "tags", "dataMerge",
+            "hyperlinks", "bookmarks", "articles", "states", "buttons", "liquid",
+            "media", "transitions", "trackChanges", "notes", "conditions",
+            "effects", "gradient", "pathfinder", "flexLayout", "attributes", "info",
+        ];
+        for panel in hidden {
+            assert!(!chotam_panel_visible(panel), "expected {panel} to be removed");
+        }
+    }
+}
