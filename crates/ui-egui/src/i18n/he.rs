@@ -3355,4 +3355,6 @@ pub(super) const SINGULARS: &[(&str, &str)] = &[
     ("errors", "שגיאה"),
     ("warnings", "אזהרה"),
     ("layers", "שכבה"),
+    ("Column Order", "סדר הטורים"),
+    ("Automatic", "אוטומטי"),
 ];
