@@ -125,6 +125,11 @@ pub(crate) fn tool_catalog(lang: &str, keymap: &craft_keymap::Keymap) -> Option<
         .iter()
         .filter_map(|def| {
             let tool = crate::keys::tool_of(&def.command)?;
+            // Keep keyboard-command discovery aligned with the Tzura tool rail: hidden
+            // illustration and general-design tools must not leak back through Quick Apply.
+            if !crate::menus::chotam_tool_visible(tool) {
+                return None;
+            }
             let icon = TOOL_GROUPS.iter().flat_map(|g| g.iter()).find(|t| t.id == tool).map(|t| t.icon);
             let mut def = def.clone();
             def.defaults = keymap.bindings(&def.command);
