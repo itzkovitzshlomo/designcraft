@@ -13,6 +13,7 @@ pub const ICON_PANELS: &[(&str, &str, &str)] = &[
     ("swatches", "Swatches", "panel-swatches"),
     ("color", "Color", "panel-color"),
     ("effects", "Effects", "panel-effects"),
+    ("library", "Libraries", "panel-library"),
     ("paragraphStyles", "Paragraph Styles", "panel-pstyles"),
     ("characterStyles", "Character Styles", "panel-cstyles"),
     ("objectStyles", "Object Styles", "frame-dashed"),
@@ -253,12 +254,12 @@ mod tzura_panel_registry_tests {
         }
         for removed in [
             "gradient", "pathfinder", "flexLayout", "links", "info", "separations",
-            "attributes", "conditions", "notes", "library", "hyperlinks", "bookmarks",
+            "attributes", "conditions", "notes", "hyperlinks", "bookmarks",
             "articles", "tags", "states", "buttons", "liquid", "media", "transitions",
             "trackChanges", "scripts", "dataMerge",
         ] {
             assert!(!ids.contains(&removed), "irrelevant panel remains exposed: {removed}");
         }
-        assert_eq!(ICON_PANELS.len(), 18);
+        assert_eq!(ICON_PANELS.len(), 19);
     }
 }
