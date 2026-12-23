@@ -575,6 +575,21 @@ fn details(app: &mut DesignApp, ui: &mut Ui, d: &mut Dialog) {
         cell(ui, tr(app, "Column Gutter"), |ui| {
             measure_text(ui, d, "gutter", tr(app, "Column Gutter"));
         });
+        cell(ui, tr(app, "Column Order"), |ui| {
+            let current: designcraft_doc::TextColumnOrder = d.fields.get("columnOrder")
+                .and_then(|v| serde_json::from_value(v.clone()).ok())
+                .unwrap_or_default();
+            let entries = [
+                Entry::new(designcraft_doc::TextColumnOrder::Automatic, tr(app, "Automatic")),
+                Entry::new(designcraft_doc::TextColumnOrder::RightToLeft, tr(app, "Right to Left")),
+                Entry::new(designcraft_doc::TextColumnOrder::LeftToRight, tr(app, "Left to Right")),
+            ];
+            let out = Select::new(tr(app, "Column Order"), Bind::given(current), &entries)
+                .id_salt("new_document_column_order").show(ui);
+            if let Some(next) = out.events.committed().copied().filter(|next| *next != current) {
+                d.fields.insert("columnOrder".into(), json!(next));
+            }
+        });
     });
     // The edges sit indented under their disclosure headings, as the native dialog set them.
     Section::new(tr(app, "Margins")).id_salt("new_document_margins").show(ui, |ui, _| {
