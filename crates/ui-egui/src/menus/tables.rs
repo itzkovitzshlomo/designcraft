@@ -716,3 +716,31 @@ pub const TYPOGRAPHY_GROUPS: &[&[&str]] = &[
     &["character", "characterStyles"],
     &["typography", "objectStyles"],
 ];
+
+#[cfg(test)]
+mod tzura_workspace_tests {
+    use super::{CLASSIC_GROUPS, TYPOGRAPHY_GROUPS, WORKSPACES};
+
+    #[test]
+    fn workspaces_only_reference_exposed_book_panels() {
+        for panel in CLASSIC_GROUPS.iter().chain(TYPOGRAPHY_GROUPS.iter()).flat_map(|group| group.iter()) {
+            assert!(
+                crate::menus::tree::chotam_panel_visible(panel),
+                "workspace contains a panel hidden from Tzura: {panel}"
+            );
+        }
+    }
+
+    #[test]
+    fn typography_workspace_keeps_requested_type_and_effect_controls() {
+        let panels: Vec<&str> = TYPOGRAPHY_GROUPS.iter().flat_map(|group| group.iter().copied()).collect();
+        for required in ["character", "paragraph", "typography", "stroke", "effects", "objectStyles"] {
+            assert!(panels.contains(&required), "Typography workspace is missing {required}");
+        }
+    }
+
+    #[test]
+    fn only_book_workspaces_are_available() {
+        assert_eq!(WORKSPACES, &["Book", "Typography", "Printing and Proofing"]);
+    }
+}
