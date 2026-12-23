@@ -195,9 +195,8 @@ pub(crate) fn chotam_command_visible(id: &str, params: &Value) -> bool {
     });
     visible.contains(id)
 }
-/// Panels that belong to the native Hebrew book-typesetting workspace. Keep this list
-/// deliberately small: the upstream framework still contains many publishing, interactive,
-/// illustration and asset-management panels that are not part of Tzura.
+/// Panels that belong to Tzura's Hebrew book-typesetting workspace. The Object Library is
+/// intentionally included: users can keep reusable ornaments, frames and decorative elements there.
 pub(crate) fn chotam_panel_visible(panel: &str) -> bool {
     matches!(
         panel,
