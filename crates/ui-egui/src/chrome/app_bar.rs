@@ -94,7 +94,7 @@ mod framework {
         let mut image = egui::ColorImage::filled([ICON_TEXTURE_SIDE, ICON_TEXTURE_SIDE], egui::Color32::TRANSPARENT);
         let ink = egui::Color32::from_rgb(43, 47, 49);
         let paper = egui::Color32::from_rgb(238, 240, 240);
-        let brass = egui::Color32::from_rgb(157, 164, 166);
+        let spine = egui::Color32::from_rgb(157, 164, 166);
         let rule = egui::Color32::from_rgb(116, 124, 127);
         let scale = ICON_TEXTURE_SIDE as f32 / 32.0;
 
@@ -113,7 +113,7 @@ mod framework {
                         }
                     }
                     if gx >= 15.0 && gx < 17.0 && gy >= 8.0 && gy < 25.0 {
-                        pixel = brass;
+                        pixel = spine;
                     }
                     if [12.0, 16.0, 20.0].iter().any(|line| (gy - *line).abs() < 0.55)
                         && ((gx >= 9.0 && gx < 14.0) || (gx >= 18.0 && gx < 23.0))
