@@ -243,8 +243,10 @@ impl<'a> NumField<'a> {
         let mut text_rect = rect;
         let focused_id = key.with("te");
         let focused = ui.memory(|m| m.has_focus(focused_id));
+        // Focus uses the same restrained graphite accent as the rest of Tzura's chrome.
+        // Keep the field surface and text tied to the active brightness instead of flashing white/blue.
         let (bg, fg, border) =
-            if focused { (Color32::WHITE, Color32::from_gray(20), Color32::from_rgb(0x45, 0xa0, 0xf5)) } else { (t.input, t.text, t.field_border) };
+            if focused { (t.input, t.text_strong, t.accent_strong) } else { (t.input, t.text, t.field_border) };
         let fg = if enabled { fg } else { t.text_disabled };
         // Spinner segment.
         if self.spinner {
@@ -468,12 +470,14 @@ pub fn selection_band(ui: &mut Ui, title: &str) {
 /// 1.5 pt rule separates sections). Returns whether to show the section body (always true).
 pub fn section(ui: &mut Ui, title: &str, _default_open: bool) -> bool {
     let t = Tokens::get(ui.ctx());
-    ui.add_space(7.0);
-    let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 16.0), Sense::hover());
-    crate::rtl::paint(ui.painter(), r.left_center(), egui::Align2::LEFT_CENTER, title, egui::FontId::proportional(11.5), t.text_strong);
+    // A slightly stronger typographic hierarchy makes the panel easier to scan without
+    // introducing cards, bright accents, or extra visual chrome.
+    ui.add_space(8.0);
+    let (r, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 18.0), Sense::hover());
+    crate::rtl::paint(ui.painter(), r.left_center(), egui::Align2::LEFT_CENTER, title, crate::theme::semibold(12.0), t.text_strong);
     // Screen readers hear the section's title.
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, title));
-    ui.add_space(3.0);
+    ui.add_space(4.0);
     true
 }
 
