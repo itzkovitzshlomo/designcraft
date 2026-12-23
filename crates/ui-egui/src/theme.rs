@@ -157,7 +157,7 @@ impl Tokens {
                 icon: hex(0xc2c2c2),
                 hover: hex(0x606060),
                 tool_active: hex(0x303030),
-                row_selected: hex(0x665239),
+                row_selected: hex(0x505558),
                 pasteboard: hex(0x5e5e5e),
                 ruler: hex(0x1f1f1f),
                 ruler_tick: hex(0x858585),
@@ -199,7 +199,7 @@ impl Tokens {
                 well_rim: hex(0xb8bdbf),
                 ruler_text: hex(0x1e1e1e),
                 section_divider: hex(0x9c9c9c),
-                tab_strip: hex(0xe1ddd3),
+                tab_strip: hex(0xe3e5e5),
                 ..dark
             },
             Brightness::Light => Tokens {
@@ -229,7 +229,7 @@ impl Tokens {
                 well_rim: hex(0xc4c9ca),
                 ruler_text: hex(0x1e1e1e),
                 section_divider: hex(0xd0d0d0),
-                tab_strip: hex(0xeae6dc),
+                tab_strip: hex(0xe9ebeb),
                 ..dark
             },
             Brightness::HighContrast => Tokens {
