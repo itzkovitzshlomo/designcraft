@@ -1993,12 +1993,21 @@ fn deleted_paragraph_info(info: &[ParaInfo], cursor: &Cursor) -> ParaInfo {
     )
 }
 
-fn frame_columns_and_text(frames: &[FrameSpec], direction: designcraft_doc::TextDirection) -> (Vec<Vec<Rect>>, Vec<FrameText>) {
+fn frame_columns_and_text(
+    frames: &[FrameSpec],
+    direction: designcraft_doc::TextDirection,
+    order: designcraft_doc::TextColumnOrder,
+) -> (Vec<Vec<Rect>>, Vec<FrameText>) {
     let columns: Vec<Vec<Rect>> = frames
         .iter()
         .map(|frame| {
             let mut frame_columns = frame.columns();
-            if direction == designcraft_doc::TextDirection::RightToLeft && !frame.vertical {
+            let reverse = match order {
+                designcraft_doc::TextColumnOrder::Automatic => direction == designcraft_doc::TextDirection::RightToLeft,
+                designcraft_doc::TextColumnOrder::RightToLeft => true,
+                designcraft_doc::TextColumnOrder::LeftToRight => false,
+            };
+            if reverse && !frame.vertical {
                 frame_columns.reverse();
             }
             frame_columns
@@ -4040,7 +4049,7 @@ fn compose_run(
     let mut out = ComposedStory { story: story.id, rev: story.rev, text_len: story.text.len(), ..Default::default() };
     let mut styles_tab: Vec<RunStyle> = Vec::new();
     let mut missing_fonts: HashMap<String, bool> = HashMap::new();
-    let (cols, frame_text) = frame_columns_and_text(frames, story.direction);
+    let (cols, frame_text) = frame_columns_and_text(frames, story.direction, doc.settings.text_column_order);
     out.frames = frame_text;
     let mut cur = Cursor {
         fi: 0,
