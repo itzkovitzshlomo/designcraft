@@ -477,7 +477,7 @@ pub fn all_menu_items() -> Vec<(String, String)> {
 
 #[cfg(test)]
 mod chotam_surface_tests {
-    use super::{chotam_panel_visible, chotam_item_visible};\n    use serde_json::json;
+    use super::{chotam_item_visible, chotam_panel_visible};
 
     #[test]
     fn only_book_typesetting_panels_are_exposed() {
@@ -502,6 +502,19 @@ mod chotam_surface_tests {
         ];
         for panel in hidden {
             assert!(!chotam_panel_visible(panel), "expected {panel} to be removed");
+        }
+    }
+
+    #[test]
+    fn only_tzura_workspaces_and_book_commands_are_exposed() {
+        for name in ["Book", "Typography", "Printing and Proofing"] {
+            assert!(chotam_item_visible("Window", "window.workspace", &serde_json::json!({"name": name})));
+        }
+        for name in ["Essentials", "Advanced", "Digital Publishing", "Interactive for PDF"] {
+            assert!(!chotam_item_visible("Window", "window.workspace", &serde_json::json!({"name": name})));
+        }
+        for id in ["app.menus", "app.flattener", "edit.transparencyBlendSpace", "window.newWorkspace"] {
+            assert!(!chotam_item_visible("Edit", id, &serde_json::Value::Null), "expected {id} to be hidden");
         }
     }
 }
