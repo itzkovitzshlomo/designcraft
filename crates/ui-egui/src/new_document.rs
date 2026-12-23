@@ -38,6 +38,7 @@ fn fields_for(nd: &NewDocument) -> Map<String, Value> {
     f.insert("startPage".into(), json!(nd.start_page));
     f.insert("facingPages".into(), json!(nd.facing_pages));
     f.insert("binding".into(), json!(if nd.right_to_left_binding { "rightToLeft" } else { "leftToRight" }));
+    f.insert("textDirection".into(), json!(if nd.right_to_left_text { "rightToLeft" } else { "leftToRight" }));
     f.insert("primaryTextFrame".into(), json!(nd.primary_text_frame));
     f.insert("columns".into(), json!(nd.columns));
     f.insert("gutter".into(), m(nd.gutter));
@@ -108,6 +109,7 @@ pub(crate) fn params(d: &Dialog) -> Value {
         "startPage": count(d, "startPage"),
         "facingPages": d.b("facingPages"),
         "binding": if d.s("binding") == "rightToLeft" { "rightToLeft" } else { "leftToRight" },
+        "textDirection": if d.s("textDirection") == "rightToLeft" { "rightToLeft" } else { "leftToRight" },
         "columns": count(d, "columns"),
         "gutter": m("gutter", 12.0),
         "margins": {"top": margins[0], "bottom": margins[1], "inside": margins[2], "outside": margins[3]},
