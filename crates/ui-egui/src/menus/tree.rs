@@ -34,6 +34,8 @@ pub(super) fn parse_entries(entries: &[&str]) -> Vec<Item> {
             let items = crate::dock::DOCK_TABS
                 .iter()
                 .chain(crate::dock::ICON_PANELS)
+                .chain(crate::dock::FLOATING_PANELS)
+                .filter(|(id, _, _)| chotam_panel_visible(id))
                 .map(|(id, label, _)| Item::Cmd { label: label.to_string(), id: "window.panel".into(), params: json!({"panel": id}), shortcut: None })
                 .collect();
             out.push(Item::Sub("Panels".into(), items));
@@ -216,14 +218,18 @@ pub(crate) fn chotam_panel_visible(panel: &str) -> bool {
 pub(crate) fn chotam_tool_visible(tool: &str) -> bool {
     matches!(
         tool,
-        "selection" | "directSelection" | "page" | "gap" | "contentCollector"
-            | "contentPlacer" | "type" | "typeOnPath" | "verticalType" | "verticalTypeOnPath"
-            | "line" | "pen" | "addAnchor" | "deleteAnchor" | "convertDirection"
-            | "pencil" | "rectangleFrame" | "ellipseFrame" | "polygonFrame"
-            | "rectangle" | "ellipse" | "polygon" | "scissors"
-            | "freeTransform" | "rotate" | "scale" | "shear" | "gradientSwatch"
-            | "gradientFeather" | "note" | "colorTheme" | "eyedropper" | "measure"
-            | "hand" | "zoom"
+        "selection"
+            | "directSelection"
+            | "page"
+            | "type"
+            | "rectangleFrame"
+            | "ellipseFrame"
+            | "polygonFrame"
+            | "rectangle"
+            | "ellipse"
+            | "polygon"
+            | "hand"
+            | "zoom"
     )
 }
 
