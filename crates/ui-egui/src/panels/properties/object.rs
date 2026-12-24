@@ -1252,10 +1252,16 @@ pub(super) mod framework {
         }
     }
 
-    /// The quick action button `key` at `at`.
+    /// A secondary quick-action button: neutral and consistent across the Properties panel.
     fn action(ui: &mut Ui, at: Rect, key: &'static str, label: &str) -> ButtonOutput {
         let id = control_id(ui, ("action", key));
-        Button::new(label.to_owned()).id(id).show_at(ui, at)
+        Button::new(label.to_owned()).variant(craft_theme::Variant::SECONDARY).id(id).show_at(ui, at)
+    }
+
+    /// The primary quick action, reserved for the direct text-editing workflow.
+    fn primary_action(ui: &mut Ui, at: Rect, key: &'static str, label: &str) -> ButtonOutput {
+        let id = control_id(ui, ("action", key));
+        Button::new(label.to_owned()).variant(craft_theme::Variant::PRIMARY).id(id).show_at(ui, at)
     }
 
     /// The Arrange menu hung from `opener`.
@@ -1320,9 +1326,9 @@ pub(super) mod framework {
             convert_shape_menu(app, ui, &convert);
             let arrange = action(ui, sub(b, half + ACTION_GAP, 0.0, half, h), "arrange", &tr("Arrange"));
             arrange_menu(app, ui, &arrange);
-            ui.add_space(4.0);
+            ui.add_space(ROW_GAP);
             let b = block(ui, h);
-            if action(ui, sub(b, 0.0, 0.0, full, h), "story-editor", &tr("Edit in Story Editor")).clicked() {
+            if primary_action(ui, sub(b, 0.0, 0.0, full, h), "story-editor", &tr("Edit in Story Editor")).clicked() {
                 let _ = app.run("app.storyEditor", json!({}));
             }
             return;
@@ -1331,10 +1337,10 @@ pub(super) mod framework {
         let arrange = action(ui, sub(b, 0.0, 0.0, half, h), "arrange", &tr("Arrange"));
         arrange_menu(app, ui, &arrange);
         let (label, cmd) = group_or_lock(i);
-        if action(ui, sub(b, half + 10.0, 0.0, half, h), "group-or-lock", &tr(label)).clicked() {
+        if action(ui, sub(b, half + ACTION_GAP, 0.0, half, h), "group-or-lock", &tr(label)).clicked() {
             let _ = app.run(cmd, json!({}));
         }
-        ui.add_space(4.0);
+        ui.add_space(ROW_GAP);
         let b = block(ui, h);
         if i.kind == "<group>" {
             if action(ui, sub(b, 0.0, 0.0, full, h), "ungroup", &tr("Ungroup")).clicked() {
